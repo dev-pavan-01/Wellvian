@@ -1,0 +1,833 @@
+/* ==========================================================================
+   WELLVIAN NORDIC PAGES STYLES
+   Meal Ideas, Food Tracking, Workouts, Progress & Settings
+   ========================================================================== */
+
+.page-header {
+    margin-bottom: 8px;
+}
+
+.page-header h1 {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+}
+
+.page-header p {
+    color: var(--slate);
+    font-size: 0.95rem;
+    max-width: 620px;
+}
+
+/* Cards */
+.finder-card,
+.tracking-card,
+.settings-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+}
+
+.finder-header,
+.tracking-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.finder-header h2,
+.tracking-header h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+}
+
+.tracking-subtitle {
+    color: var(--slate);
+    font-size: 0.85rem;
+}
+
+/* Forms */
+.meal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--slate);
+    margin-bottom: 8px;
+}
+
+.form-control,
+.meal-input,
+.meal-select {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.form-control:focus,
+.meal-input:focus,
+.meal-select:focus {
+    outline: none;
+    background: var(--bg-surface);
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(82, 97, 107, 0.14);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+/* Pantry Quick Chips */
+.pantry-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.pantry-chip {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 5px 12px;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    color: var(--slate);
+    transition: all 0.2s ease;
+}
+
+.pantry-chip:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+    background: var(--bg-surface);
+}
+
+/* Primary Buttons */
+.btn-primary,
+.submit-btn {
+    padding: 12px 22px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--ink);
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover,
+.submit-btn:hover {
+    background: var(--slate);
+    border-color: var(--slate);
+    transform: translateY(-1px);
+}
+
+.demo-note {
+    font-size: 0.8rem;
+    color: var(--slate);
+    margin-top: 12px;
+}
+
+/* Meal Grid & Cards */
+.meal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 16px;
+}
+
+.meal-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: var(--shadow-sm);
+}
+
+.meal-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--slate);
+    box-shadow: var(--shadow-md);
+}
+
+.meal-card-img {
+    height: 190px;
+    width: 100%;
+    object-fit: cover;
+    display: block;
+    background: var(--bg-elevated);
+}
+
+.meal-card-body {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.meal-badge {
+    align-self: flex-start;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--bg-base);
+    color: var(--slate);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 10px;
+}
+
+.meal-card h3 {
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+}
+
+.meal-desc {
+    font-size: 0.84rem;
+    color: var(--slate);
+    line-height: 1.55;
+    margin-bottom: 14px;
+}
+
+.meal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--slate);
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+    margin-top: auto;
+}
+
+.meal-meta span.highlight {
+    color: var(--ink);
+}
+
+.meal-card-actions {
+    padding: 14px 20px;
+    background: var(--bg-base);
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    gap: 10px;
+}
+
+.btn-save-meal {
+    flex: 1;
+    padding: 9px 14px;
+    border-radius: 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-save-meal:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #FFFFFF;
+}
+
+/* Saved Meals List (MongoDB Atlas) */
+.saved-meals-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.saved-meal-item {
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 16px 18px;
+    transition: border-color 0.2s ease;
+}
+
+.saved-meal-item:hover {
+    border-color: var(--slate);
+}
+
+.saved-meal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.saved-meal-head strong {
+    color: var(--ink);
+    font-size: 0.96rem;
+}
+
+.saved-meal-status {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.saved-meal-status.completed {
+    background: rgba(45, 106, 79, 0.12);
+    color: var(--sage);
+    border: 1px solid rgba(45, 106, 79, 0.3);
+}
+
+.saved-meal-status.planned {
+    background: var(--bg-surface);
+    color: var(--slate);
+    border: 1px solid var(--border-subtle);
+}
+
+.saved-meal-notes {
+    font-size: 0.82rem;
+    color: var(--slate);
+    margin-bottom: 8px;
+}
+
+.saved-meal-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.78rem;
+    color: var(--slate);
+}
+
+.saved-meal-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-tiny {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.btn-tiny:hover {
+    border-color: var(--ink);
+}
+
+.btn-tiny-danger:hover {
+    background: #B91C1C;
+    border-color: #B91C1C;
+    color: #FFFFFF;
+}
+
+/* --------------------------------------------------------------------------
+   Water & Food Tracking (tracking.html)
+   -------------------------------------------------------------------------- */
+.water-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.glasses-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.glass-btn {
+    padding: 14px 8px;
+    border-radius: 12px;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--slate);
+    transition: all 0.2s ease;
+}
+
+.glass-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+.glass-btn.filled {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #FFFFFF;
+}
+
+.glass-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.glass-num {
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.diary-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.diary-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.diary-header h2 {
+    font-size: 1.25rem;
+    color: var(--ink);
+}
+
+.diary-summary {
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.85rem;
+    color: var(--slate);
+}
+
+.diary-total-val {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.diary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.diary-slot {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.diary-slot-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.diary-slot-title {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.diary-slot-time {
+    font-size: 0.75rem;
+    color: var(--slate);
+}
+
+.diary-slot-kcal {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--bg-base);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+}
+
+.diary-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.diary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.84rem;
+    color: var(--ink);
+}
+
+.diary-item-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.diary-item-kcal {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--slate);
+}
+
+.diary-item-delete {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    color: var(--slate);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+}
+
+.diary-item-delete:hover {
+    background: #FEE2E2;
+    color: #B91C1C;
+}
+
+.diary-add-btn {
+    margin-top: auto;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px dashed var(--steel-dark);
+    color: var(--slate);
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.diary-add-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+    background: var(--bg-base);
+}
+
+/* --------------------------------------------------------------------------
+   Workouts & Yoga (workouts.html)
+   -------------------------------------------------------------------------- */
+.workouts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.workout-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.workout-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--slate);
+}
+
+.workout-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--bg-base);
+    color: var(--slate);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 10px;
+}
+
+.routine-result-card {
+    margin-top: 20px;
+    padding: 22px;
+    border-radius: 14px;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+}
+
+.routine-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.routine-header h3 {
+    font-size: 1.15rem;
+    color: var(--ink);
+}
+
+.routine-subtitle {
+    font-size: 0.82rem;
+    color: var(--slate);
+}
+
+.routine-stats {
+    display: flex;
+    gap: 8px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.routine-stats span {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+}
+
+.routine-exercises-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.exercise-step {
+    display: flex;
+    gap: 14px;
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+}
+
+.exercise-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: #FFFFFF;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.exercise-body {
+    flex: 1;
+}
+
+.exercise-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.exercise-cues {
+    font-size: 0.82rem;
+    color: var(--slate);
+}
+
+.exercise-duration {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--slate);
+}
+
+.routine-tip {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.82rem;
+    color: var(--slate);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+/* --------------------------------------------------------------------------
+   Progress & Charts (progress.html)
+   -------------------------------------------------------------------------- */
+.chart-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+}
+
+.bar-chart-container {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    height: 180px;
+    padding-top: 16px;
+}
+
+.bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+}
+
+.bar-track {
+    flex: 1;
+    width: 100%;
+    max-width: 36px;
+    background: var(--bg-base);
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+}
+
+.bar-fill {
+    width: 100%;
+    background: var(--ink);
+    border-radius: 8px;
+}
+
+.bar-day {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--slate);
+}
+
+/* --------------------------------------------------------------------------
+   Settings & Status (settings.html)
+   -------------------------------------------------------------------------- */
+.settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.db-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.db-status-pill.connected {
+    background: rgba(45, 106, 79, 0.12);
+    color: var(--sage);
+    border: 1px solid rgba(45, 106, 79, 0.25);
+}
+
+.db-status-pill.offline {
+    background: rgba(185, 28, 28, 0.08);
+    color: #B91C1C;
+    border: 1px solid rgba(185, 28, 28, 0.2);
+}
+
+@media (max-width: 900px) {
+    .form-row,
+    .diary-grid,
+    .workouts-grid {
+        grid-template-columns: 1fr;
+    }
+    .glasses-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   3D Muscle Anatomy SVG Animations (Workouts & Yoga)
+   -------------------------------------------------------------------------- */
+@keyframes musclePulse {
+    0%, 100% {
+        opacity: 0.72;
+        filter: drop-shadow(0 0 3px rgba(42, 125, 110, 0.45));
+    }
+    50% {
+        opacity: 1;
+        filter: drop-shadow(0 0 9px rgba(16, 185, 129, 0.9));
+    }
+}
+
+@keyframes anatomyMotion {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-3px) scale(1.025); }
+}
+
+.muscle-active {
+    animation: musclePulse 1.4s ease-in-out infinite;
+}
+
+.anatomy-figure-anim {
+    animation: anatomyMotion 1.7s ease-in-out infinite;
+    transform-origin: center;
+}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Complete your Wellvian health profile for personalized Indian nutrition and fitness targets.">
+    <title>Complete Your Profile | Wellvian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/login.css">
+    <script>
+        // Must be logged in to complete onboarding
+        if (!localStorage.getItem("wellvian_token") || !localStorage.getItem("wellvian_user")) {
+            window.location.replace("login.html");
+        }
+        if (localStorage.getItem("wellvian_theme") === "dark") {
+            document.documentElement.classList.add("dark");
+        }
+    </script>
+</head>
+<body class="bg-[var(--bg-base)] text-[var(--text-primary)] antialiased font-sans flex items-center justify-center min-h-screen py-10">
+    <main class="auth-shell w-full max-w-2xl px-4">
+        <a class="brand" href="intro.html" aria-label="Wellvian home">
+            <span class="brand-mark">W</span>
+            <span class="brand-text">wellvian</span>
+        </a>
+
+        <section class="auth-card" aria-labelledby="onboarding-title">
+            <div class="auth-header">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-[#2a7d6e]">STEP 2 OF 2 · HEALTH PROFILE</p>
+                <h1 id="onboarding-title">Personalize your diet &amp; fitness plan</h1>
+                <p class="auth-sub">Enter your body metrics and primary objective. We calculate your daily calories, protein, carbs, and fats automatically.</p>
+            </div>
+
+            <form id="onboardingForm" class="auth-form" novalidate>
+                <!-- 1. Basic Profile -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="form-group">
+                        <label for="dob">Date of Birth</label>
+                        <input id="dob" name="dob" type="date" class="auth-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="age">Age (Years)</label>
+                        <input id="age" name="age" type="number" min="13" max="100" value="22" class="auth-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="sex">Biological Sex</label>
+                        <select id="sex" name="sex" class="auth-input" required>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Prefer not to say</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 2. Height, Current Weight, Target Weight -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="form-group">
+                        <label for="height_cm">Height (cm)</label>
+                        <input id="height_cm" name="height_cm" type="number" min="100" max="240" step="0.5" value="170" class="auth-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="current_weight_kg">Current Weight (kg)</label>
+                        <input id="current_weight_kg" name="current_weight_kg" type="number" min="30" max="250" step="0.5" value="68" class="auth-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="target_weight_kg">Target Weight (kg)</label>
+                        <input id="target_weight_kg" name="target_weight_kg" type="number" min="30" max="250" step="0.5" value="63" class="auth-input" required>
+                    </div>
+                </div>
+
+                <!-- 3. Primary Objective, Diet & Activity -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="form-group">
+                        <label for="goal">Primary Objective</label>
+                        <select id="goal" name="goal" class="auth-input" required>
+                            <option value="weight_loss">Losing weight</option>
+                            <option value="muscle_gain">Gaining muscle / weight</option>
+                            <option value="maintain">Maintaining current weight</option>
+                            <option value="eat_healthier">Simply eating healthier</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="diet">Dietary Preference</label>
+                        <select id="diet" name="diet" class="auth-input">
+                            <option value="vegetarian">Pure Vegetarian</option>
+                            <option value="eggetarian">Eggetarian</option>
+                            <option value="vegan">Plant-Based (Vegan)</option>
+                            <option value="any">Any / Flexible</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="activity_level">Activity Level</label>
+                        <select id="activity_level" name="activity_level" class="auth-input">
+                            <option value="1.2">Sedentary (Desk)</option>
+                            <option value="1.375" selected>Lightly Active (1–3d/wk)</option>
+                            <option value="1.55">Moderately Active (3–5d/wk)</option>
+                            <option value="1.725">Very Active (6–7d/wk)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 4. Live Calculated Plan Preview -->
+                <div class="p-4 rounded-2xl bg-[var(--bg-base)] border border-[var(--steel)] space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#2a7d6e]">Calculated Daily Nutrition Plan</span>
+                        <span id="calcPace" class="text-xs font-semibold text-[var(--slate)]">Balanced pace</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+                        <div class="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--steel)]">
+                            <span id="calcCalories" class="block text-lg font-extrabold text-[var(--slate)]">1,800</span>
+                            <span class="text-[11px] text-[var(--slate)]">kcal / day</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--steel)]">
+                            <span id="calcProtein" class="block text-lg font-extrabold text-[#2a7d6e]">102g</span>
+                            <span class="text-[11px] text-[var(--slate)]">Protein</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--steel)]">
+                            <span id="calcCarbs" class="block text-lg font-extrabold text-[var(--slate)]">195g</span>
+                            <span class="text-[11px] text-[var(--slate)]">Carbs</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--steel)]">
+                            <span id="calcFats" class="block text-lg font-extrabold text-[var(--slate)]">55g</span>
+                            <span class="text-[11px] text-[var(--slate)]">Fats</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--steel)]">
+                            <span id="calcFibre" class="block text-lg font-extrabold text-[#2a7d6e]">25g</span>
+                            <span class="text-[11px] text-[var(--slate)]">Fibre</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="saveProfileBtn" type="submit" class="auth-btn">
+                    <span>Save Profile &amp; Go to Dashboard</span>
+                </button>
+                <p id="onboardingStatus" class="text-xs text-center text-[var(--slate)]" role="status"></p>
+            </form>
+        </section>
+    </main>
+
+    <script src="../js/onboarding.js" defer></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

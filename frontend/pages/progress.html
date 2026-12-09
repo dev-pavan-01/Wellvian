@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Visualise your daily nutrition, macro splits, and weekly calorie trends in interactive charts — Wellvian.">
+    <title>Progress Analytics | Wellvian</title>
+    <!-- Tailwind CSS & Lucide Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body class="bg-[var(--bg-base)] text-[var(--text-primary)] antialiased font-sans">
+    <div class="app-shell">
+
+        <!-- ================= SIDEBAR NAVIGATION ================= -->
+        <aside class="sidebar" id="sidebar" aria-label="Dashboard sidebar">
+            <div class="sidebar-header">
+                <a class="brand" href="dashboard.html" aria-label="Wellvian home">
+                    <span class="brand-mark">W</span> wellvian
+                </a>
+                <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close sidebar">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Atlas status pill -->
+
+
+            <div class="sidebar-scrollable">
+                <p class="sidebar-label">YOUR WELLNESS</p>
+                <nav class="sidebar-nav" aria-label="Dashboard sections">
+                    <a class="sidebar-link" href="dashboard.html" data-page="dashboard.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="layout-dashboard" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Home</span>
+                    </a>
+
+                    <a class="sidebar-link" href="meals.html" data-page="meals.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="utensils-crossed" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Indian Diet AI</span>
+                    </a>
+
+                    <a class="sidebar-link" href="tracking.html" data-page="tracking.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="activity" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Food & Water</span>
+                    </a>
+
+                    <a class="sidebar-link" href="workouts.html" data-page="workouts.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="dumbbell" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Workouts & Yoga</span>
+                    </a>
+
+                    <a class="sidebar-link active" href="progress.html" data-page="progress.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Progress</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a class="sidebar-link" href="settings.html" data-page="settings.html">
+                    <span class="sidebar-icon" aria-hidden="true"><i data-lucide="settings" class="w-4 h-4"></i></span>
+                    <span class="sidebar-text">Settings</span>
+                </a>
+                <a class="sidebar-link" href="intro.html">
+                    <span class="sidebar-icon" aria-hidden="true"><i data-lucide="arrow-left" class="w-4 h-4"></i></span>
+                    <span class="sidebar-text">Back to website</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <div class="app-main">
+            <!-- TOP APP HEADER -->
+            <header class="app-header">
+                <div class="topbar-left">
+                    <button class="menu-button" id="sidebarOpen" type="button" aria-label="Open menu">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <p class="topbar-title">Progress Analytics</p>
+                </div>
+                <div class="topbar-right">
+                    <span class="date-chip">7-Day Consistency</span>
+                    <a class="account-link" href="settings.html">
+                        <span class="account-avatar">U</span>
+                        <span>Your account</span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- PROGRESS PAGE CONTENT -->
+            <main class="dashboard page-width">
+
+                <!-- 1. PAGE HEADER -->
+                <div class="page-header">
+                    <p class="eyebrow">CONSISTENCY OVER PERFECTION</p>
+                    <h1>Your progress this week.</h1>
+                    <p>Visualise your daily Indian nutrition, macro splits, and weekly calorie trends in interactive charts.</p>
+                </div>
+
+                <!-- 2. PROGRESS BARS (Live Per-User Data) -->
+                <section class="grid grid-cols-1 sm:grid-cols-4 gap-5 mb-8" aria-label="Today's goal progress summary">
+                    <div class="p-5 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-[var(--text-secondary)]">Calories Today</span>
+                            <span class="text-xs font-bold text-[var(--text-primary)]" id="progressCalLabel">0 / 2,100 kcal</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden border border-[var(--border-subtle)] mt-2">
+                            <div class="pbar-fill h-full bg-[#2a7d6e] rounded-full transition-all duration-500" id="progressCalFill" data-width="0%" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-[var(--text-secondary)]">Fibre Today</span>
+                            <span class="text-xs font-bold text-[var(--text-primary)]" id="progressFibreLabel">0 / 28 g</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden border border-[var(--border-subtle)] mt-2">
+                            <div class="pbar-fill h-full bg-[#2a7d6e] rounded-full transition-all duration-500" id="progressFibreFill" data-width="0%" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-[var(--text-secondary)]">Calories Burned</span>
+                            <span class="text-xs font-bold text-[var(--text-primary)]" id="progressBurnLabel">0 / 300 kcal</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden border border-[var(--border-subtle)] mt-2">
+                            <div class="pbar-fill h-full bg-[#1e5f53] rounded-full transition-all duration-500" id="progressBurnFill" data-width="0%" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-[var(--text-secondary)]">Hydration Glasses</span>
+                            <span class="text-xs font-bold text-[var(--text-primary)]" id="progressWaterLabel">0 of 8 glasses</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden border border-[var(--border-subtle)] mt-2">
+                            <div class="pbar-fill h-full bg-[#2a7d6e] rounded-full transition-all duration-500" id="progressWaterFill" data-width="0%" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. CHARTS GRID -->
+                <section class="grid grid-cols-1 md:grid-cols-2 gap-6" aria-label="Nutrition and fitness charts">
+
+                    <!-- Chart 1: Macro & Fibre Doughnut -->
+                    <div class="chart-card">
+                        <h3 class="text-base font-bold text-[var(--text-primary)] mb-1">Today's Macronutrients &amp; Fibre</h3>
+                        <p class="text-xs text-[var(--text-secondary)] mb-4">Protein, Carbs, Healthy Fats &amp; Dietary Fibre (g)</p>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="macroChart" aria-label="Doughnut chart of macros" role="img"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 2: Calories Burned Trend -->
+                    <div class="chart-card">
+                        <h3 class="text-base font-bold text-[var(--text-primary)] mb-1">Calories Burned (Mon – Sun)</h3>
+                        <p class="text-xs text-[var(--text-secondary)] mb-4">Daily workout &amp; yoga calories burned vs 300 kcal goal</p>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="proteinChart" aria-label="Line chart of protein over the week" role="img"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 3: Weekly Calorie Intake (Full Width) -->
+                    <div class="chart-card md:col-span-2">
+                        <h3 class="text-base font-bold text-[var(--text-primary)] mb-1">Weekly Calorie Intake (Mon – Sun)</h3>
+                        <p class="text-xs text-[var(--text-secondary)] mb-4">Daily calorie counts with target threshold line</p>
+                        <div class="h-72">
+                            <canvas id="calorieChart" aria-label="Bar chart of daily calories" role="img"></canvas>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- 4. WELLNESS MILESTONES -->
+                <section class="mt-8">
+                    <h3 class="text-lg font-bold text-[var(--text-primary)] tracking-tight mb-4 flex items-center gap-2">
+                        <span>🏆</span>
+                        <span>Earned Health Milestones</span>
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center">
+                            <span class="text-2xl mb-1 block">🍲</span>
+                            <h4 class="text-xs font-bold text-[var(--text-primary)]">7-Day Superfood Streak</h4>
+                            <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">Dals &amp; lentils consumed daily</p>
+                            <span class="mt-2 inline-block text-[10px] font-bold text-[#2a7d6e] bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Unlocked</span>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center">
+                            <span class="text-2xl mb-1 block">🧘</span>
+                            <h4 class="text-xs font-bold text-[var(--text-primary)]">Surya Namaskar Flow</h4>
+                            <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">15 guided routines completed</p>
+                            <span class="mt-2 inline-block text-[10px] font-bold text-[#2a7d6e] bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Unlocked</span>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center">
+                            <span class="text-2xl mb-1 block">💧</span>
+                            <h4 class="text-xs font-bold text-[var(--text-primary)]">Hydration Champion</h4>
+                            <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">8 glasses met 5 days straight</p>
+                            <span class="mt-2 inline-block text-[10px] font-bold text-[#2a7d6e] bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Unlocked</span>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center">
+                            <span class="text-2xl mb-1 block">⚡</span>
+                            <h4 class="text-xs font-bold text-[var(--text-primary)]">Account Synced</h4>
+                            <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">Personal meal plan active</p>
+                            <span class="mt-2 inline-block text-[10px] font-bold text-[#2a7d6e] bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Unlocked</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- FOOTER -->
+                <footer class="dashboard-footer mt-12">
+                    Wellvian supports everyday habits. It does not replace care from a qualified health professional.
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/sidebar.js" defer></script>
+    <script src="../js/progress.js" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>

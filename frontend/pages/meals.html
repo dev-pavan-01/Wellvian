@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Wellvian — Indian Meal Ideas & AI Diet Planner">
+    <title>Indian Diet AI | Wellvian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body class="bg-[var(--bg-base)] text-[var(--text-primary)] antialiased font-sans">
+    <div class="app-shell">
+
+        <!-- ================= SIDEBAR NAVIGATION ================= -->
+        <aside class="sidebar" id="sidebar" aria-label="Dashboard sidebar">
+            <div class="sidebar-header">
+                <a class="brand" href="dashboard.html" aria-label="Wellvian home">
+                    <span class="brand-mark">W</span>
+                    <span>wellvian</span>
+                </a>
+                <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close sidebar">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+
+            <div class="sidebar-scrollable">
+                <p class="sidebar-label">YOUR WELLNESS</p>
+                <nav class="sidebar-nav" aria-label="Dashboard sections">
+                    <a class="sidebar-link" href="dashboard.html" data-page="dashboard.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="layout-dashboard" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Home</span>
+                    </a>
+                    <a class="sidebar-link active" href="meals.html" data-page="meals.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="utensils-crossed" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Indian Diet AI</span>
+                    </a>
+                    <a class="sidebar-link" href="tracking.html" data-page="tracking.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="activity" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Food &amp; Water</span>
+                    </a>
+                    <a class="sidebar-link" href="workouts.html" data-page="workouts.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="dumbbell" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Workouts &amp; Yoga</span>
+                    </a>
+                    <a class="sidebar-link" href="progress.html" data-page="progress.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Progress</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a class="sidebar-link" href="settings.html" data-page="settings.html">
+                    <span class="sidebar-icon" aria-hidden="true"><i data-lucide="settings" class="w-4 h-4"></i></span>
+                    <span class="sidebar-text">Settings</span>
+                </a>
+                <a class="sidebar-link" href="intro.html">
+                    <span class="sidebar-icon" aria-hidden="true"><i data-lucide="arrow-left" class="w-4 h-4"></i></span>
+                    <span class="sidebar-text">Back to website</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <div class="app-main">
+            <header class="app-header">
+                <div class="topbar-left">
+                    <button class="menu-button" id="menuButton" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <p class="topbar-title">Indian Diet AI</p>
+                </div>
+                <div class="topbar-right">
+                    <span class="date-chip" id="todayDate">Today</span>
+                    <a class="account-link" href="settings.html">
+                        <span class="account-avatar" id="accountAvatar">U</span>
+                        <span id="accountName">Your account</span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="dashboard page-width">
+                <div class="page-header">
+                    <p class="eyebrow">INDIAN FOOD, MADE PERSONAL</p>
+                    <h1>What is in your kitchen?</h1>
+                    <p>Enter your ingredients and goal. Our Indian recipe engine will craft tailored meals with step-by-step preparation instructions.</p>
+                </div>
+
+                <!-- AI MEAL FINDER FORM -->
+                <section class="finder-card" aria-labelledby="finder-title">
+                    <div class="finder-header">
+                        <div>
+                            <p class="eyebrow">RECIPE GENERATOR</p>
+                            <h2 id="finder-title">Find recipes from your pantry</h2>
+                            <p class="tracking-subtitle">Enter ingredients on hand and choose your wellness goal.</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-[var(--bg-base)] text-[var(--text-primary)] border border-[var(--border-subtle)] text-xs font-semibold inline-flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[var(--text-secondary)]"></i>
+                            <span>Indian AI Culinary</span>
+                        </span>
+                    </div>
+
+                    <form id="mealForm" class="meal-form">
+                        <div class="form-group">
+                            <label for="ingredients">Ingredients on hand</label>
+                            <input id="ingredients" name="ingredients" type="text" class="form-control" placeholder="e.g. ragi, dosa batter, moong dal, palak, paneer, curd, tomatoes" required>
+
+                            <div class="pantry-chips">
+                                <span class="text-[11px] text-[var(--text-secondary)] font-semibold self-center mr-1">Quick add:</span>
+                                <button type="button" class="pantry-chip" onclick="addPantryChip('ragi')">+ Ragi (Millet)</button>
+                                <button type="button" class="pantry-chip" onclick="addPantryChip('sambar dal')">+ Sambar Dal</button>
+                                <button type="button" class="pantry-chip" onclick="addPantryChip('moong dal')">+ Moong Dal</button>
+                                <button type="button" class="pantry-chip" onclick="addPantryChip('paneer')">+ Paneer</button>
+                                <button type="button" class="pantry-chip" onclick="addPantryChip('palak (spinach)')">+ Palak</button>
+                                <button type="button" class="pantry-chip" onclick="addPantryChip('kala chana')">+ Kala Chana</button>
+                                <button type="button" class="pantry-chip" onclick="addPantryChip('curd (dahi)')">+ Curd (Dahi)</button>
+                                <button type="button" class="pantry-chip" onclick="addPantryChip('brown rice')">+ Brown Rice</button>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="goal">Your Health Goal</label>
+                                <select id="goal" name="goal" class="form-control">
+                                    <option value="balanced">Balanced eating</option>
+                                    <option value="protein" selected>More protein (Indian staples)</option>
+                                    <option value="lighter">A lighter meal (Gut soothing)</option>
+                                    <option value="energy">Everyday vitality</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="diet">Dietary Lifestyle</label>
+                                <select id="diet" name="diet" class="form-control">
+                                    <option value="vegetarian" selected>Pure Vegetarian</option>
+                                    <option value="eggetarian">Eggetarian</option>
+                                    <option value="vegan">Plant-Based (Vegan)</option>
+                                    <option value="any">Any / Flexible</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="pt-1">
+                            <button class="btn-primary" type="submit">
+                                <span>Find Indian Meal Ideas</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <p class="demo-note" id="mealMessage" role="status">
+                        Ready to find authentic Indian meal ideas from your pantry ingredients.
+                    </p>
+                </section>
+
+                <!-- MEAL SUGGESTIONS GRID -->
+                <section aria-labelledby="ideas-title">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <p class="eyebrow">RECIPE SUGGESTIONS</p>
+                            <h2 id="ideas-title" class="text-xl font-semibold text-[var(--text-primary)]">Meal ideas for today</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-[var(--bg-card)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] font-semibold">
+                            CURATED DISHES
+                        </span>
+                    </div>
+
+                    <div class="meal-grid">
+                        <!-- Card 1: Moong Dal Khichdi -->
+                        <article class="meal-card">
+<div class="meal-card-body">
+                                <span class="meal-badge">LUNCH · VEGETARIAN</span>
+                                <h3>Moong Dal Khichdi</h3>
+                                <p class="meal-desc">A comforting one-pot meal with yellow lentils, rice, roasted cumin, ginger, and a light tempering.</p>
+                                <div class="meal-meta">
+                                    <span class="highlight">320 kcal</span>
+                                    <span>Protein: 14g</span>
+                                    <span>20 mins</span>
+                                </div>
+                            </div>
+                            <div class="meal-card-actions">
+                                <button class="btn-save-meal" id="saveBtn_0" onclick="saveInitialMeal('Moong Dal Khichdi', 'LUNCH · VEGETARIAN', '20 mins', 'Moong dal, rice, turmeric, cumin', 0, 320, '14g')">
+                                    + Save to Meal Plan
+                                </button>
+                            </div>
+                        </article>
+
+                        <!-- Card 2: Palak Paneer with Roti -->
+                        <article class="meal-card">
+<div class="meal-card-body">
+                                <span class="meal-badge">DINNER · VEGETARIAN</span>
+                                <h3>Palak Paneer with Roti</h3>
+                                <p class="meal-desc">A high-protein combination of blanched spinach gravy, fresh paneer cubes, and whole-wheat roti.</p>
+                                <div class="meal-meta">
+                                    <span class="highlight">410 kcal</span>
+                                    <span>Protein: 22g</span>
+                                    <span>25 mins</span>
+                                </div>
+                            </div>
+                            <div class="meal-card-actions">
+                                <button class="btn-save-meal" id="saveBtn_1" onclick="saveInitialMeal('Palak Paneer with Roti', 'DINNER · VEGETARIAN', '25 mins', 'Spinach, paneer, multigrain roti, spices', 1, 410, '22g')">
+                                    + Save to Meal Plan
+                                </button>
+                            </div>
+                        </article>
+
+                        <!-- Card 3: Zesty Kala Chana Chaat -->
+                        <article class="meal-card">
+<div class="meal-card-body">
+                                <span class="meal-badge">SNACK · VEGAN</span>
+                                <h3>Zesty Kala Chana Chaat</h3>
+                                <p class="meal-desc">Boiled black chickpeas tossed with chopped cucumber, tomato, lemon juice, and chaat masala.</p>
+                                <div class="meal-meta">
+                                    <span class="highlight">260 kcal</span>
+                                    <span>Protein: 15g</span>
+                                    <span>10 mins</span>
+                                </div>
+                            </div>
+                            <div class="meal-card-actions">
+                                <button class="btn-save-meal" id="saveBtn_2" onclick="saveInitialMeal('Zesty Kala Chana Chaat', 'SNACK · VEGAN', '10 mins', 'Kala chana, onion, tomato, lemon', 2, 260, '15g')">
+                                    + Save to Meal Plan
+                                </button>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- MONGODB SAVED MEALS CRUD PANEL -->
+                <section class="tracking-card" aria-labelledby="saved-meals-title">
+                    <div class="tracking-header">
+                        <div>
+                            <p class="eyebrow">YOUR MEAL PLAN</p>
+                            <h2 id="saved-meals-title">Your Saved Meal Plan</h2>
+                            <p class="tracking-subtitle">Your saved dishes and daily meal schedule.</p>
+                        </div>
+                        <button type="button" id="refreshMealsBtn" class="px-3.5 py-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#2a7d6e] transition">
+                            Refresh
+                        </button>
+                    </div>
+
+                    <div id="savedMealsList" class="saved-meals-list">
+                        <p class="empty-meals-hint text-xs text-[var(--text-secondary)] py-4">Loading your saved meal plan...</p>
+                    </div>
+                </section>
+
+                <footer class="dashboard-footer">
+                    Wellvian supports everyday habits. It does not replace care from a qualified health professional.
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <script src="../js/sidebar.js" defer></script>
+    <script src="../js/meals.js" defer></script>
+    <script>
+        function addPantryChip(item) {
+            const input = document.getElementById('ingredients');
+            if (!input) return;
+            const current = input.value.trim();
+            if (!current) {
+                input.value = item;
+            } else if (!current.toLowerCase().includes(item.toLowerCase())) {
+                input.value = current + ', ' + item;
+            }
+            input.focus();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

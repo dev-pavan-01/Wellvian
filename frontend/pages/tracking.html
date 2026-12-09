@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track your daily Indian meals, hydration, and calories with Wellvian.">
+    <title>Food & Hydration Tracking | Wellvian</title>
+    <!-- Tailwind CSS & Lucide Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body class="bg-[var(--bg-base)] text-[var(--text-primary)] antialiased font-sans">
+    <div class="app-shell">
+
+        <!-- ================= SIDEBAR NAVIGATION ================= -->
+        <aside class="sidebar" id="sidebar" aria-label="Dashboard sidebar">
+            <div class="sidebar-header">
+                <a class="brand" href="dashboard.html" aria-label="Wellvian home">
+                    <span class="brand-mark">W</span> wellvian
+                </a>
+                <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close sidebar">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Atlas status pill -->
+
+
+            <div class="sidebar-scrollable">
+                <p class="sidebar-label">YOUR WELLNESS</p>
+                <nav class="sidebar-nav" aria-label="Dashboard sections">
+                    <a class="sidebar-link" href="dashboard.html" data-page="dashboard.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="layout-dashboard" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Home</span>
+                    </a>
+
+                    <a class="sidebar-link" href="meals.html" data-page="meals.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="utensils-crossed" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Indian Diet AI</span>
+                    </a>
+
+                    <a class="sidebar-link active" href="tracking.html" data-page="tracking.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="activity" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Food & Water</span>
+                    </a>
+
+                    <a class="sidebar-link" href="workouts.html" data-page="workouts.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="dumbbell" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Workouts & Yoga</span>
+                    </a>
+
+                    <a class="sidebar-link" href="progress.html" data-page="progress.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Progress</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a class="sidebar-link" href="settings.html" data-page="settings.html">
+                    <span class="sidebar-icon" aria-hidden="true"><i data-lucide="settings" class="w-4 h-4"></i></span>
+                    <span class="sidebar-text">Settings</span>
+                </a>
+                <a class="sidebar-link" href="intro.html">
+                    <span class="sidebar-icon" aria-hidden="true"><i data-lucide="arrow-left" class="w-4 h-4"></i></span>
+                    <span class="sidebar-text">Back to website</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <div class="app-main">
+            <!-- TOP BAR -->
+            <header class="app-header">
+                <div class="topbar-left">
+                    <button class="menu-button" id="sidebarOpen" type="button" aria-label="Open menu">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <p class="topbar-title">Food & Hydration Tracking</p>
+                </div>
+                <div class="topbar-right">
+                    <span class="date-chip">Today</span>
+                    <a class="account-link" href="settings.html" aria-label="Account">
+                        <span class="account-avatar">U</span>
+                        <span>Your account</span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="dashboard page-width">
+                <!-- PAGE HEADER -->
+                <div class="page-header">
+                    <p class="eyebrow">DAILY NUTRITION & WATER</p>
+                    <h1>Keep track of your day</h1>
+                    <p>Log your meals, check your hydration, and build mindful eating habits step by step.</p>
+                </div>
+
+                <!-- WATER TRACKER CARD -->
+                <section class="tracking-card water-card" aria-label="Water tracker">
+                    <div class="tracking-header">
+                        <div>
+                            <p class="eyebrow">HYDRATION BALANCE</p>
+                            <h2>Water Intake Tracker</h2>
+                            <p class="tracking-subtitle">Tap any glass to log your hydration. Aim for 8 glasses (2 Litres) every day.</p>
+                        </div>
+                        <div class="water-pill" id="waterLabel">5 of 8 glasses · 1.25 L</div>
+                    </div>
+
+                    <div class="glasses-grid" role="group" aria-label="Water glasses">
+                        <button class="glass-btn filled" type="button" aria-pressed="true" aria-label="Glass 1: 250 ml"><span class="glass-icon"><i data-lucide="droplet" class="w-4 h-4"></i></span><span class="glass-num">Glass 1</span></button>
+                        <button class="glass-btn filled" type="button" aria-pressed="true" aria-label="Glass 2: 250 ml"><span class="glass-icon"><i data-lucide="droplet" class="w-4 h-4"></i></span><span class="glass-num">Glass 2</span></button>
+                        <button class="glass-btn filled" type="button" aria-pressed="true" aria-label="Glass 3: 250 ml"><span class="glass-icon"><i data-lucide="droplet" class="w-4 h-4"></i></span><span class="glass-num">Glass 3</span></button>
+                        <button class="glass-btn filled" type="button" aria-pressed="true" aria-label="Glass 4: 250 ml"><span class="glass-icon"><i data-lucide="droplet" class="w-4 h-4"></i></span><span class="glass-num">Glass 4</span></button>
+                        <button class="glass-btn filled" type="button" aria-pressed="true" aria-label="Glass 5: 250 ml"><span class="glass-icon"><i data-lucide="droplet" class="w-4 h-4"></i></span><span class="glass-num">Glass 5</span></button>
+                        <button class="glass-btn" type="button" aria-pressed="false" aria-label="Glass 6: 250 ml"><span class="glass-icon"><i data-lucide="droplet" class="w-4 h-4"></i></span><span class="glass-num">Glass 6</span></button>
+                        <button class="glass-btn" type="button" aria-pressed="false" aria-label="Glass 7: 250 ml"><span class="glass-icon"><i data-lucide="droplet" class="w-4 h-4"></i></span><span class="glass-num">Glass 7</span></button>
+                        <button class="glass-btn" type="button" aria-pressed="false" aria-label="Glass 8: 250 ml"><span class="glass-icon"><i data-lucide="droplet" class="w-4 h-4"></i></span><span class="glass-num">Glass 8</span></button>
+                    </div>
+                </section>
+
+                <!-- FOOD DIARY SECTION -->
+                <section class="diary-section" aria-label="Daily food diary">
+                    <div class="diary-header">
+                        <div>
+                            <p class="eyebrow">TODAY'S DIARY</p>
+                            <h2 class="text-xl font-bold text-[var(--text-primary)]">Daily Meals Logged</h2>
+                        </div>
+                        <div class="diary-summary flex flex-wrap items-center gap-3">
+                            <span>
+                                <span class="diary-total-label text-xs text-[var(--text-secondary)] font-semibold uppercase">Intake:</span>
+                                <span class="diary-total-val" id="dailyTotalCalories">1,420 <small>kcal</small></span>
+                            </span>
+                            <span class="text-xs text-[#2a7d6e] font-semibold">
+                                Burned: <span id="dailyBurnedCalories">0</span> kcal · Net: <span id="dailyNetCalories">0</span> kcal · Protein: <span id="dailyTotalProtein">0</span>g · Fibre: <span id="dailyTotalFibre">0</span>g
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="diary-grid">
+                        <!-- Breakfast -->
+                        <div class="diary-slot" data-slot="breakfast">
+                            <div class="diary-slot-head">
+                                <div>
+                                    <span class="diary-slot-title">Breakfast</span>
+                                    <span class="diary-slot-time">Morning Vitality</span>
+                                </div>
+                                <span class="diary-slot-kcal">280 kcal</span>
+                            </div>
+                            <ul class="diary-items"></ul>
+                            <button class="diary-add-btn" type="button">+ Add food item</button>
+                        </div>
+
+                        <!-- Lunch -->
+                        <div class="diary-slot" data-slot="lunch">
+                            <div class="diary-slot-head">
+                                <div>
+                                    <span class="diary-slot-title">Lunch</span>
+                                    <span class="diary-slot-time">Main Ayurvedic Meal</span>
+                                </div>
+                                <span class="diary-slot-kcal">440 kcal</span>
+                            </div>
+                            <ul class="diary-items"></ul>
+                            <button class="diary-add-btn" type="button">+ Add food item</button>
+                        </div>
+
+                        <!-- Snacks -->
+                        <div class="diary-slot" data-slot="snacks">
+                            <div class="diary-slot-head">
+                                <div>
+                                    <span class="diary-slot-title">Evening Snacks</span>
+                                    <span class="diary-slot-time">Chai & Protein Snack</span>
+                                </div>
+                                <span class="diary-slot-kcal">75 kcal</span>
+                            </div>
+                            <ul class="diary-items"></ul>
+                            <button class="diary-add-btn" type="button">+ Add food item</button>
+                        </div>
+
+                        <!-- Dinner -->
+                        <div class="diary-slot" data-slot="dinner">
+                            <div class="diary-slot-head">
+                                <div>
+                                    <span class="diary-slot-title">Dinner</span>
+                                    <span class="diary-slot-time">Light & Soothing</span>
+                                </div>
+                                <span class="diary-slot-kcal">400 kcal</span>
+                            </div>
+                            <ul class="diary-items"></ul>
+                            <button class="diary-add-btn" type="button">+ Add food item</button>
+                        </div>
+                    </div>
+                </section>
+
+                <footer class="dashboard-footer">
+                    Wellvian supports everyday habits. It does not replace care from a qualified health professional.
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+    <script src="../js/sidebar.js" defer></script>
+    <script src="../js/tracking.js" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Wellvian — Indian Diet, Nutrition & Daily Wellness Hub">
+    <title>Home | Wellvian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body class="bg-[var(--bg-base)] text-[var(--text-primary)] antialiased font-sans">
+    <div class="app-shell">
+
+        <!-- ================= SIDEBAR NAVIGATION ================= -->
+        <aside class="sidebar" id="sidebar" aria-label="Dashboard sidebar">
+            <div class="sidebar-header">
+                <a class="brand" href="dashboard.html" aria-label="Wellvian home">
+                    <span class="brand-mark">W</span>
+                    <span>wellvian</span>
+                </a>
+                <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close sidebar">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+
+            <div class="sidebar-scrollable">
+                <p class="sidebar-label">YOUR WELLNESS</p>
+                <nav class="sidebar-nav" aria-label="Dashboard sections">
+                    <a class="sidebar-link active" href="dashboard.html" data-page="dashboard.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="layout-dashboard" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Home</span>
+                    </a>
+                    <a class="sidebar-link" href="meals.html" data-page="meals.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="utensils-crossed" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Indian Diet AI</span>
+                    </a>
+                    <a class="sidebar-link" href="tracking.html" data-page="tracking.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="activity" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Food &amp; Water</span>
+                    </a>
+                    <a class="sidebar-link" href="workouts.html" data-page="workouts.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="dumbbell" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Workouts &amp; Yoga</span>
+                    </a>
+                    <a class="sidebar-link" href="progress.html" data-page="progress.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Progress</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-note">
+                    <strong>Mindful Indian Living</strong>
+                    <span>Wholesome dals, millets, and restorative yoga.</span>
+                </div>
+                <a class="sidebar-link" href="settings.html" data-page="settings.html">
+                    <span class="sidebar-icon" aria-hidden="true"><i data-lucide="settings" class="w-4 h-4"></i></span>
+                    <span class="sidebar-text">Settings</span>
+                </a>
+                <a class="sidebar-link" href="intro.html">
+                    <span class="sidebar-icon" aria-hidden="true"><i data-lucide="arrow-left" class="w-4 h-4"></i></span>
+                    <span class="sidebar-text">Back to website</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <div class="app-main">
+            <header class="app-header">
+                <div class="topbar-left">
+                    <button class="menu-button" id="menuButton" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <p class="topbar-title">Wellness Hub</p>
+                </div>
+                <div class="topbar-right">
+                    <span class="date-chip" id="todayDate">Today</span>
+                    <a class="account-link" href="settings.html">
+                        <span class="account-avatar" id="accountAvatar">U</span>
+                        <span id="accountName">Your account</span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="dashboard page-width">
+                <!-- WELCOME SECTION -->
+                <section class="welcome-row" aria-labelledby="welcome-title">
+                    <div>
+                        <p class="eyebrow" id="welcomeEyebrow">INDIAN DIET &amp; HEALTH AI</p>
+                        <h1 id="welcome-title">A good day starts <em>where you are.</em></h1>
+                        <p class="welcome-copy">
+                            Nourish your body with wholesome Indian foods, manage macros, and stay energized with restorative yoga.
+                        </p>
+                        <div class="mt-5 flex flex-wrap gap-3">
+                            <a href="meals.html" class="btn-primary">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                <span>Generate Indian Recipe</span>
+                            </a>
+                            <a href="workouts.html" class="px-4 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-semibold text-sm hover:border-[#2a7d6e] transition inline-flex items-center gap-2">
+                                <i data-lucide="timer" class="w-4 h-4 text-[var(--text-secondary)]"></i>
+                                <span>Start Yoga Timer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="date-card">
+                        <span class="date-mark" aria-hidden="true"><i data-lucide="leaf" class="w-4 h-4"></i></span>
+                        <span id="statDailyGoal">Balanced eating</span>
+                    </div>
+                </section>
+
+                <!-- QUICK STATS CARDS -->
+                <section class="quick-stats" aria-label="Today's quick overview">
+                    <article class="stat-card">
+                        <span class="stat-icon"><i data-lucide="bookmark" class="w-5 h-5"></i></span>
+                        <div>
+                            <p class="stat-label">Saved Meals</p>
+                            <p class="stat-value" id="statMealsSaved">—</p>
+                        </div>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-icon"><i data-lucide="droplets" class="w-5 h-5"></i></span>
+                        <div>
+                            <p class="stat-label">Water Hydration</p>
+                            <p class="stat-value" id="statWaterToday">5 <small>glasses</small></p>
+                        </div>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-icon"><i data-lucide="flame" class="w-5 h-5"></i></span>
+                        <div>
+                            <p class="stat-label">Day Streak</p>
+                            <p class="stat-value">7 <small>days</small></p>
+                        </div>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-icon"><i data-lucide="activity" class="w-5 h-5"></i></span>
+                        <div>
+                            <p class="stat-label">Burned Today</p>
+                            <p class="stat-value" id="statBurnedToday">0 <small>kcal</small></p>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- INDIAN PLATE SPOTLIGHT -->
+                <section class="rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] p-6 shadow-sm" aria-label="Today's featured Indian dish">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-[var(--text-secondary)]">TODAY'S INDIAN PLATE SPOTLIGHT</span>
+                            <h2 class="text-xl font-semibold text-[var(--text-primary)] mt-1">Palak Paneer with Multigrain Roti</h2>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-[var(--bg-base)] text-[var(--text-primary)] border border-[var(--border-subtle)] text-xs font-semibold">
+                            High Protein
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                        <div class="h-44 rounded-2xl bg-gradient-to-br from-[#2a7d6e] to-[#1e5f53] p-5 flex flex-col justify-between text-white shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+                                    <i data-lucide="utensils" class="w-5 h-5"></i>
+                                </span>
+                                <span class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-semibold inline-flex items-center gap-1">
+                                    <i data-lucide="clock" class="w-3 h-3"></i>
+                                    <span>25 mins</span>
+                                </span>
+                            </div>
+                            <div>
+                                <p class="text-[11px] uppercase tracking-wider opacity-80 font-semibold">Balanced Plate</p>
+                                <p class="text-base font-bold mt-0.5">Iron &amp; Protein Rich</p>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2 space-y-4">
+                            <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
+                                Fresh blanched spinach gravy simmered with cottage cheese (paneer) cubes, served alongside warm whole-grain jowar and wheat rotis. Packed with iron, calcium, and sustained plant energy.
+                            </p>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
+                                    <span class="block text-base font-bold text-[var(--text-primary)]">410</span>
+                                    <span class="text-[11px] text-[var(--text-secondary)] font-medium">Calories</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
+                                    <span class="block text-base font-bold text-[var(--text-primary)]">22g</span>
+                                    <span class="text-[11px] text-[var(--text-secondary)] font-medium">Protein</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-center">
+                                    <span class="block text-base font-bold text-[var(--text-primary)]">38g</span>
+                                    <span class="text-[11px] text-[var(--text-secondary)] font-medium">Carbs</span>
+                                </div>
+                            </div>
+                            <div class="pt-1 flex flex-wrap items-center gap-3">
+                                <a href="meals.html" class="btn-primary">
+                                    <span>View in Diet Planner</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </a>
+                                <a href="tracking.html" class="px-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] hover:border-[#2a7d6e] text-[var(--text-primary)] font-semibold text-sm transition">
+                                    Log to Food Diary
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- QUICK NAVIGATION CARDS -->
+                <section class="nav-cards" aria-label="Go to a section">
+                    <a class="nav-card" href="meals.html">
+                        <span class="nav-card-icon"><i data-lucide="utensils-crossed" class="w-5 h-5"></i></span>
+                        <div>
+                            <h3>Indian Diet Planner</h3>
+                            <p>Personalized Indian recipes &amp; daily meal plan</p>
+                        </div>
+                        <span class="nav-card-arrow"><i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                    </a>
+                    <a class="nav-card" href="tracking.html">
+                        <span class="nav-card-icon"><i data-lucide="droplets" class="w-5 h-5"></i></span>
+                        <div>
+                            <h3>Food &amp; Hydration</h3>
+                            <p>8-glass water tracker and 4-meal daily diary</p>
+                        </div>
+                        <span class="nav-card-arrow"><i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                    </a>
+                    <a class="nav-card" href="workouts.html">
+                        <span class="nav-card-icon"><i data-lucide="dumbbell" class="w-5 h-5"></i></span>
+                        <div>
+                            <h3>Workouts &amp; Yoga</h3>
+                            <p>Guided movement routines and Surya Namaskar timer</p>
+                        </div>
+                        <span class="nav-card-arrow"><i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                    </a>
+                    <a class="nav-card" href="progress.html">
+                        <span class="nav-card-icon"><i data-lucide="trending-up" class="w-5 h-5"></i></span>
+                        <div>
+                            <h3>Progress &amp; Insights</h3>
+                            <p>Weekly macro breakdown and protein consistency charts</p>
+                        </div>
+                        <span class="nav-card-arrow"><i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                    </a>
+                </section>
+
+                <footer class="dashboard-footer">
+                    Wellvian supports everyday habits. It does not replace care from a qualified health professional.
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <script src="../js/sidebar.js" defer></script>
+    <script src="../js/dashboard.js" defer></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Personalise your wellness goals, calorie targets, and dietary preferences — Wellvian.">
+    <title>Account &amp; Settings | Wellvian</title>
+    <!-- Tailwind CSS & Lucide Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body class="bg-[var(--bg-base)] text-[var(--text-primary)] antialiased font-sans">
+    <div class="app-shell">
+
+        <!-- ================= SIDEBAR NAVIGATION ================= -->
+        <aside class="sidebar" id="sidebar" aria-label="Dashboard sidebar">
+            <div class="sidebar-header">
+                <a class="brand" href="dashboard.html" aria-label="Wellvian home">
+                    <span class="brand-mark">W</span> wellvian
+                </a>
+                <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close sidebar">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Atlas status pill -->
+
+
+            <div class="sidebar-scrollable">
+                <p class="sidebar-label">YOUR WELLNESS</p>
+                <nav class="sidebar-nav" aria-label="Dashboard sections">
+                    <a class="sidebar-link" href="dashboard.html" data-page="dashboard.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="layout-dashboard" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Home</span>
+                    </a>
+
+                    <a class="sidebar-link" href="meals.html" data-page="meals.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="utensils-crossed" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Indian Diet AI</span>
+                    </a>
+
+                    <a class="sidebar-link" href="tracking.html" data-page="tracking.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="activity" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Food & Water</span>
+                    </a>
+
+                    <a class="sidebar-link" href="workouts.html" data-page="workouts.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="dumbbell" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Workouts & Yoga</span>
+                    </a>
+
+                    <a class="sidebar-link" href="progress.html" data-page="progress.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Progress</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a class="sidebar-link active" href="settings.html" data-page="settings.html">
+                    <span class="sidebar-icon" aria-hidden="true"><i data-lucide="settings" class="w-4 h-4"></i></span>
+                    <span class="sidebar-text">Settings</span>
+                </a>
+                <a class="sidebar-link" href="intro.html">
+                    <span class="sidebar-icon" aria-hidden="true"><i data-lucide="arrow-left" class="w-4 h-4"></i></span>
+                    <span class="sidebar-text">Back to website</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <div class="app-main">
+            <!-- TOP APP HEADER -->
+            <header class="app-header">
+                <div class="topbar-left">
+                    <button class="menu-button" id="sidebarOpen" type="button" aria-label="Open menu">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <p class="topbar-title">Account &amp; Settings</p>
+                </div>
+                <div class="topbar-right">
+                    <span class="date-chip">Preferences</span>
+                    <a class="account-link" href="settings.html">
+                        <span class="account-avatar">U</span>
+                        <span>Your account</span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- SETTINGS PAGE CONTENT -->
+            <main class="dashboard page-width">
+
+                <!-- 1. PAGE HEADER -->
+                <div class="page-header">
+                    <p class="eyebrow">YOUR PREFERENCES</p>
+                    <h1>Account &amp; Settings</h1>
+                    <p>Personalise your wellness goals, calorie targets, and dietary preferences.</p>
+                </div>
+
+                <!-- 2. SETTINGS FORM -->
+                <form class="settings-form space-y-8" id="settingsForm" novalidate aria-label="Preferences form">
+
+                    <!-- Section 1: Your Profile -->
+                    <section class="p-6 sm:p-8 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-xl" aria-labelledby="section-profile">
+                        <h3 id="section-profile" class="text-lg font-bold text-[var(--text-primary)] mb-4 flex items-center gap-2">
+                            <i data-lucide="user" class="w-4 h-4 text-[var(--text-secondary)]"></i>
+                            <span>Your Profile</span>
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="form-group">
+                                <label for="profileName">Full Name</label>
+                                <input id="profileName" type="text" class="form-control" placeholder="Your name" autocomplete="name">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profileEmail">Email</label>
+                                <input id="profileEmail" type="email" class="form-control" placeholder="you@email.com" autocomplete="email" readonly>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profileDob">Date of Birth</label>
+                                <input id="profileDob" type="date" class="form-control">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profileAge">Age (Years)</label>
+                                <input id="profileAge" type="number" min="13" max="100" class="form-control" placeholder="e.g. 22">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profileSex">Biological Sex</label>
+                                <select id="profileSex" class="form-control">
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Prefer not to say</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="height">Height (cm)</label>
+                                <input id="height" type="number" min="100" max="240" step="0.5" class="form-control" placeholder="e.g. 170">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="weight">Current Weight (kg)</label>
+                                <input id="weight" type="number" min="30" max="250" step="0.5" class="form-control" placeholder="e.g. 68">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="targetWeight">Target Weight (kg)</label>
+                                <input id="targetWeight" type="number" min="30" max="250" step="0.5" class="form-control" placeholder="e.g. 63">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="activityLevel">Activity Level</label>
+                                <select id="activityLevel" class="form-control">
+                                    <option value="1.2">Sedentary (Desk)</option>
+                                    <option value="1.375">Lightly Active (1–3d/wk)</option>
+                                    <option value="1.55">Moderately Active (3–5d/wk)</option>
+                                    <option value="1.725">Very Active (6–7d/wk)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Section 2: Wellness Goals & Calculated Diet Targets -->
+                    <section class="p-6 sm:p-8 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-xl" aria-labelledby="section-goals">
+                        <h3 id="section-goals" class="text-lg font-bold text-[var(--text-primary)] mb-4 flex items-center gap-2">
+                            <i data-lucide="target" class="w-4 h-4 text-[var(--text-secondary)]"></i>
+                            <span>Primary Objective &amp; Calculated Diet Targets</span>
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="form-group">
+                                <label for="dailyGoal">Primary Objective</label>
+                                <select id="dailyGoal" class="form-control">
+                                    <option value="weight_loss">Losing weight (Deficit)</option>
+                                    <option value="muscle_gain">Gaining muscle / weight</option>
+                                    <option value="maintain">Maintaining current weight</option>
+                                    <option value="eat_healthier">Simply eating healthier</option>
+                                    <option value="balanced">Balanced eating</option>
+                                    <option value="energy">Everyday energy</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="foodPref">Dietary Preference</label>
+                                <select id="foodPref" class="form-control">
+                                    <option value="any">Any / Flexible</option>
+                                    <option value="vegetarian" selected>Pure Vegetarian</option>
+                                    <option value="vegan">Vegan (Plant-based)</option>
+                                    <option value="eggetarian">Eggetarian</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-4">
+                            <div class="form-group">
+                                <label for="dailyCalories">Daily Calories (kcal)</label>
+                                <input id="dailyCalories" type="number" min="1000" max="6000" class="form-control font-bold text-[#2a7d6e]">
+                            </div>
+                            <div class="form-group">
+                                <label for="proteinTarget">Protein (g/day)</label>
+                                <input id="proteinTarget" type="number" min="20" max="400" class="form-control font-bold">
+                            </div>
+                            <div class="form-group">
+                                <label for="carbsTarget">Carbs (g/day)</label>
+                                <input id="carbsTarget" type="number" min="20" max="800" class="form-control font-bold">
+                            </div>
+                            <div class="form-group">
+                                <label for="fatsTarget">Fats (g/day)</label>
+                                <input id="fatsTarget" type="number" min="15" max="300" class="form-control font-bold">
+                            </div>
+                            <div class="form-group">
+                                <label for="fibreTarget">Fibre (g/day)</label>
+                                <input id="fibreTarget" type="number" min="10" max="100" class="form-control font-bold text-[#2a7d6e]">
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Section 3: App Preferences -->
+                    <section class="p-6 sm:p-8 rounded-3xl bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-xl" aria-labelledby="section-app">
+                        <h3 id="section-app" class="text-lg font-bold text-[var(--text-primary)] mb-4 flex items-center gap-2">
+                            <i data-lucide="sliders" class="w-4 h-4 text-[#2a7d6e]"></i>
+                            <span>App Preferences</span>
+                        </h3>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="form-group">
+                                <label for="units">Units System</label>
+                                <select id="units" class="form-control">
+                                    <option value="metric" selected>Metric (kg, cm, ml)</option>
+                                    <option value="imperial">Imperial (lbs, ft, oz)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="dateFormat">Date Format</label>
+                                <select id="dateFormat" class="form-control">
+                                    <option value="indian" selected>Indian (DD/MM/YYYY)</option>
+                                    <option value="us">US (MM/DD/YYYY)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Actions & Account Session -->
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                        <div class="flex flex-wrap items-center gap-4">
+                            <button class="btn-primary" id="saveBtn" type="submit">
+                                <span>Save Preferences</span>
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                            </button>
+                            <span class="text-xs font-semibold text-[#2a7d6e] bg-[#2a7d6e]/10 px-3 py-1.5 rounded-xl border border-[#2a7d6e]/20" id="saveSuccess" aria-live="polite" role="status" hidden>Preferences saved successfully.</span>
+                        </div>
+                        <button id="logoutBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-sm font-semibold text-red-600 hover:border-red-500 transition inline-flex items-center gap-2">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            <span>Log out</span>
+                        </button>
+                    </div>
+
+                </form>
+
+                <!-- FOOTER -->
+                <footer class="dashboard-footer mt-12">
+                    Wellvian supports everyday habits. It does not replace care from a qualified health professional.
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <script src="../js/sidebar.js" defer></script>
+    <script src="../js/settings.js" defer></script>
+    <script>
+        async function testDbConnection() {
+            const btn = document.getElementById('testDbBtn');
+            const badge = document.getElementById('dbStatusBadge');
+            const spinner = document.getElementById('dbSpinner');
+            
+            if (spinner) spinner.classList.add('animate-spin');
+            badge.textContent = 'Checking...';
+            badge.className = 'px-3 py-1 rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] text-xs font-bold';
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/meals/sample-pantry');
+                if (res.ok) {
+                    badge.textContent = '✓ Connected to Atlas';
+                    badge.className = 'px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[#2a7d6e] text-xs font-bold';
+                } else {
+                    throw new Error('Not reachable');
+                }
+            } catch {
+                badge.textContent = '⚠ Server Offline';
+                badge.className = 'px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-[var(--text-secondary)] text-xs font-bold';
+            } finally {
+                if (spinner) spinner.classList.remove('animate-spin');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>

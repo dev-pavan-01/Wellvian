@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="30 Functional Workouts, 20 Classical Yoga Asanas, Animated Form Demos, and MET Calorie Burn Tracking — Wellvian.">
+    <title>Workouts &amp; Yoga | Wellvian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body class="bg-[var(--bg-base)] text-[var(--text-primary)] antialiased font-sans">
+    <div class="app-shell">
+
+        <!-- ================= SIDEBAR NAVIGATION ================= -->
+        <aside class="sidebar" id="sidebar" aria-label="Dashboard sidebar">
+            <div class="sidebar-header">
+                <a class="brand" href="dashboard.html" aria-label="Wellvian home">
+                    <span class="brand-mark">W</span>
+                    <span>wellvian</span>
+                </a>
+                <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close sidebar">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+
+            <div class="sidebar-scrollable">
+                <p class="sidebar-label">YOUR WELLNESS</p>
+                <nav class="sidebar-nav" aria-label="Dashboard sections">
+                    <a class="sidebar-link" href="dashboard.html" data-page="dashboard.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="layout-dashboard" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Home</span>
+                    </a>
+                    <a class="sidebar-link" href="meals.html" data-page="meals.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="utensils-crossed" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Indian Diet AI</span>
+                    </a>
+                    <a class="sidebar-link" href="tracking.html" data-page="tracking.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="activity" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Food &amp; Water</span>
+                    </a>
+                    <a class="sidebar-link active" href="workouts.html" data-page="workouts.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="dumbbell" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Workouts &amp; Yoga</span>
+                    </a>
+                    <a class="sidebar-link" href="progress.html" data-page="progress.html">
+                        <span class="sidebar-icon" aria-hidden="true"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+                        <span class="sidebar-text">Progress</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a class="sidebar-link" href="settings.html" data-page="settings.html">
+                    <span class="sidebar-icon" aria-hidden="true"><i data-lucide="settings" class="w-4 h-4"></i></span>
+                    <span class="sidebar-text">Settings</span>
+                </a>
+                <a class="sidebar-link" href="intro.html">
+                    <span class="sidebar-icon" aria-hidden="true"><i data-lucide="arrow-left" class="w-4 h-4"></i></span>
+                    <span class="sidebar-text">Back to website</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <div class="app-main">
+            <header class="app-header">
+                <div class="topbar-left">
+                    <button class="menu-button" id="menuButton" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <p class="topbar-title">Workouts &amp; Yoga</p>
+                </div>
+                <div class="topbar-right">
+                    <span class="date-chip" id="todayDate">Today</span>
+                    <a class="account-link" href="settings.html">
+                        <span class="account-avatar" id="accountAvatar">U</span>
+                        <span id="accountName">Your account</span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="dashboard page-width">
+                <div class="page-header">
+                    <p class="eyebrow">MOVEMENT, YOGA &amp; CALORIE BURN</p>
+                    <h1>50 Guided Exercises &amp; Live Burn Tracker</h1>
+                    <p>30 functional bodyweight workouts with animated form frames, 20 classical yoga poses with breath pacing, and MET-based calorie burn tracking.</p>
+                </div>
+
+                <!-- 1. TODAY'S CALORIE BURN TRACKER SUMMARY -->
+                <section class="grid grid-cols-1 sm:grid-cols-4 gap-4" aria-label="Today's calorie burn summary">
+                    <article class="stat-card">
+                        <span class="stat-icon"><i data-lucide="flame" class="w-5 h-5"></i></span>
+                        <div>
+                            <p class="stat-label">Calories Burned Today</p>
+                            <p class="stat-value"><span id="burnTotalKcal">0</span> <small>kcal</small></p>
+                        </div>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-icon"><i data-lucide="check-circle-2" class="w-5 h-5"></i></span>
+                        <div>
+                            <p class="stat-label">Exercises Completed</p>
+                            <p class="stat-value" id="burnTotalCount">0</p>
+                        </div>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-icon"><i data-lucide="timer" class="w-5 h-5"></i></span>
+                        <div>
+                            <p class="stat-label">Active Time</p>
+                            <p class="stat-value"><span id="burnTotalMins">0</span> <small>mins</small></p>
+                        </div>
+                    </article>
+                    <article class="stat-card">
+                        <span class="stat-icon"><i data-lucide="scale" class="w-5 h-5"></i></span>
+                        <div>
+                            <p class="stat-label">MET Weight Profile</p>
+                            <p class="stat-value"><span id="burnUserWeight">65</span> <small>kg</small></p>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- 2. LIVE GUIDED TIMER & ANIMATED DEMO PLAYER -->
+                <section id="workoutPlayer" class="tracking-card border-2 border-[#2a7d6e]" style="display: none;" aria-live="polite">
+                    <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)] mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-full bg-[#2a7d6e] text-white text-[11px] font-bold uppercase tracking-wider">Live Guided Player</span>
+                            <span id="playerStepCounter" class="text-xs font-semibold text-[var(--text-secondary)]">Exercise 1 of 1</span>
+                        </div>
+                        <button id="playerCloseBtn" type="button" class="text-xs font-semibold text-[var(--text-secondary)] hover:text-[#2a7d6e] px-2.5 py-1 rounded-lg border border-[var(--border-subtle)]">
+                            Close
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                        <!-- Animated 3D Muscle Anatomy GIF Box -->
+                        <div id="playerDemoBox" class="h-52 rounded-2xl overflow-hidden bg-[var(--bg-elevated)] border border-[var(--border-subtle)] relative flex items-center justify-center">
+                            <img id="playerGifImg" src="" alt="3D muscle anatomy exercise animation" class="w-full h-full object-cover">
+                            <div id="playerYogaAnim" class="hidden flex-col items-center justify-center p-4 text-center">
+                                <div class="w-20 h-20 rounded-full border-4 border-[#2a7d6e] flex items-center justify-center animate-pulse mb-3">
+                                    <i data-lucide="wind" class="w-8 h-8 text-[#2a7d6e]"></i>
+                                </div>
+                                <span id="playerBreathCue" class="text-xs font-bold text-[#2a7d6e] uppercase tracking-wider">Inhale 4s · Exhale 4s</span>
+                            </div>
+                            <span id="playerFrameLabel" class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 text-white text-[10px] font-semibold">Start Position</span>
+                        </div>
+
+                        <!-- Pose Info & Controls -->
+                        <div class="md:col-span-2 space-y-4">
+                            <div>
+                                <h3 id="playerPoseName" class="text-xl font-bold text-[var(--text-primary)]">Push-Ups</h3>
+                                <p id="playerPoseCues" class="text-sm text-[var(--text-secondary)] mt-1">Keep core braced in a straight line.</p>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+                                <div>
+                                    <div id="playerTimerDisplay" class="text-3xl font-extrabold text-[var(--text-primary)]">00:45</div>
+                                    <div class="text-xs text-[#2a7d6e] font-semibold mt-0.5">Est. Burn: <span id="playerEstBurn">5</span> kcal</div>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button id="playerPlayPauseBtn" type="button" class="btn-primary">Start</button>
+                                    <button id="playerResetBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#2a7d6e]">Reset</button>
+                                    <button id="playerCompleteBurnBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#1e5f53] text-white text-xs font-semibold hover:opacity-90">Complete &amp; Log Burn</button>
+                                    <button id="playerNextBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#2a7d6e]">Next</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. GROQ AI ROUTINE GENERATOR -->
+                <section class="finder-card" aria-labelledby="workout-ai-heading">
+                    <div class="finder-header">
+                        <div>
+                            <p class="eyebrow">AI PERSONALIZED FLOW</p>
+                            <h2 id="workout-ai-heading">Generate an Indian Yoga or Workout Routine</h2>
+                            <p class="tracking-subtitle">Tailored sequences combining classical pranayama and functional movement.</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-[var(--bg-elevated)] text-[#2a7d6e] border border-[var(--border-subtle)] text-xs font-semibold inline-flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span>Smart Planner</span>
+                        </span>
+                    </div>
+
+                    <form id="workoutAiForm" class="meal-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="workoutGoal">What is your focus today?</label>
+                                <select id="workoutGoal" name="goal" class="form-control">
+                                    <option value="flexibility">Flexibility &amp; Posture (Hatha Flow)</option>
+                                    <option value="strength">Strength &amp; Core (Dand-Baithak)</option>
+                                    <option value="stress_relief" selected>Stress Relief (Pranayama &amp; Calm)</option>
+                                    <option value="energy">Boost Energy (Morning Awakening)</option>
+                                    <option value="weight_loss">Active Cardio (Agni Flow)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="workoutDuration">Time available</label>
+                                <select id="workoutDuration" name="time" class="form-control">
+                                    <option value="10">10 Minutes (Quick Reset)</option>
+                                    <option value="15" selected>15 Minutes (Balanced Daily)</option>
+                                    <option value="20">20 Minutes (Complete Flow)</option>
+                                    <option value="30">30 Minutes (Deep Practice)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <button type="submit" id="generateWorkoutBtn" class="btn-primary">
+                                <span>Generate Routine</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="workoutResult" class="workout-result mt-5" style="display: none;" aria-live="polite"></div>
+                </section>
+
+                <!-- 4. 50-EXERCISE LIBRARY (30 WORKOUTS + 20 YOGA) -->
+                <section class="space-y-5" aria-labelledby="library-heading">
+                    <div class="flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <p class="eyebrow">COMPLETE EXERCISE CATALOG</p>
+                            <h2 id="library-heading" class="text-xl font-bold text-[var(--text-primary)]">30 Workouts &amp; 20 Yoga Asanas</h2>
+                        </div>
+                        <div class="w-full sm:w-72">
+                            <input id="exerciseSearch" type="search" class="form-control" placeholder="Search exercise or muscle...">
+                        </div>
+                    </div>
+
+                    <!-- Filter Pills -->
+                    <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter exercises">
+                        <button class="filter-pill px-4 py-2 rounded-full text-xs font-semibold transition bg-[#2a7d6e] text-white" type="button" data-filter="all">All (50)</button>
+                        <button class="filter-pill px-4 py-2 rounded-full text-xs font-semibold transition bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-subtle)]" type="button" data-filter="workout">Workouts (30)</button>
+                        <button class="filter-pill px-4 py-2 rounded-full text-xs font-semibold transition bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-subtle)]" type="button" data-filter="yoga">Yoga &amp; Pranayama (20)</button>
+                        <button class="filter-pill px-4 py-2 rounded-full text-xs font-semibold transition bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-subtle)]" type="button" data-filter="Strength">Strength</button>
+                        <button class="filter-pill px-4 py-2 rounded-full text-xs font-semibold transition bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-subtle)]" type="button" data-filter="HIIT Cardio">HIIT Cardio</button>
+                        <button class="filter-pill px-4 py-2 rounded-full text-xs font-semibold transition bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-subtle)]" type="button" data-filter="Core">Core</button>
+                    </div>
+
+                    <div id="exerciseCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <!-- Rendered dynamically by workouts.js -->
+                    </div>
+                </section>
+
+                <!-- 5. TODAY'S BURNED CALORIES LOG -->
+                <section class="tracking-card" aria-labelledby="burn-log-heading">
+                    <div class="tracking-header">
+                        <div>
+                            <p class="eyebrow">DAILY ACTIVITY LOG</p>
+                            <h2 id="burn-log-heading">Completed Exercises Today</h2>
+                            <p class="tracking-subtitle">Automatically synced to your daily tracking &amp; net calorie balance.</p>
+                        </div>
+                        <button id="clearBurnLogBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)] hover:text-[#2a7d6e]">
+                            Clear Today
+                        </button>
+                    </div>
+                    <div id="burnLogList" class="space-y-2.5 text-sm text-[var(--text-secondary)]">
+                        <p>No exercises logged yet today. Start any workout or yoga pose above to track burned calories.</p>
+                    </div>
+                </section>
+
+                <footer class="dashboard-footer">
+                    Wellvian supports everyday habits. Listen to your body and move safely.
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <script src="../js/sidebar.js" defer></script>
+    <script src="../js/exercise_library.js" defer></script>
+    <script src="../js/workouts.js" defer></script>
+</body>
+</html>

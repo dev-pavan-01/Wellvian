@@ -7,6 +7,7 @@ import re
 from typing import Any, Dict, List, Optional, Union
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from starlette.concurrency import run_in_threadpool
 from app.database import get_database
 from app.limiter import limiter
 from app.routes.auth import get_current_user
@@ -69,7 +70,7 @@ class DayTrackingPayload(BaseModel):
 
 
 @router.get("/range")
-async def get_tracking_range(
+def get_tracking_range(
     end: str = Query(..., description="End date YYYY-MM-DD"),
     days: int = Query(default=30, ge=1, le=60),
     user: dict = Depends(get_current_user),
@@ -119,12 +120,13 @@ async def upsert_tracking_day(
     except ValidationError as err:
         raise HTTPException(status_code=422, detail=err.errors(include_context=False))
 
-    db = get_database()
+    db = await run_in_threadpool(get_database)
     if db is None:
         raise HTTPException(status_code=503, detail="Database is not connected.")
 
     owner = user["email"].strip().lower()
-    db["daily_logs"].update_one(
+    await run_in_threadpool(
+        db["daily_logs"].update_one,
         {"owner_email": owner, "date": date_clean},
         {
             "$set": {
@@ -136,6 +138,6 @@ async def upsert_tracking_day(
                 "updated_at": datetime.now(timezone.utc),
             }
         },
-        upsert=True,
+        True,
     )
     return {"success": True, "date": date_clean}

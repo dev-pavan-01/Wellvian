@@ -19,7 +19,7 @@ class AIService:
     def groq_client(self):
         if self._groq_client is None and self.api_key and len(self.api_key.strip()) > 5:
             try:
-                self._groq_client = Groq(api_key=self.api_key.strip())
+                self._groq_client = Groq(api_key=self.api_key.strip(), timeout=20.0, max_retries=1)
             except Exception as e:
                 print(f"[Groq Init Error] {e}")
                 self._groq_client = None

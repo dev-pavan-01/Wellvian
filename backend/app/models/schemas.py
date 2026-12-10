@@ -201,30 +201,6 @@ class UserLoginRequest(BaseModel):
         return v
 
 
-class ForgotPasswordRequest(BaseModel):
-    email: EmailStr = Field(..., example="aarav@example.com")
-
-    @field_validator("email")
-    @classmethod
-    def validate_email_chars(cls, v: EmailStr) -> str:
-        s = str(v).strip()
-        if "'" in s or '"' in s:
-            raise ValueError("Email contains invalid characters")
-        return s
-
-
-class ResetPasswordRequest(BaseModel):
-    token: str = Field(..., min_length=10, max_length=200)
-    password: str = Field(..., min_length=8, example="newSecret123")
-
-    @field_validator("password")
-    @classmethod
-    def validate_password_bytes(cls, v: str) -> str:
-        if len(v.encode("utf-8")) > 72:
-            raise ValueError("Password must not exceed 72 bytes")
-        return v
-
-
 class AuthResponse(BaseModel):
     success: bool
     message: str

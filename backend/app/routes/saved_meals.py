@@ -37,7 +37,7 @@ def serialize_meal(doc: dict) -> dict:
 
 
 @router.post("/", response_model=SavedMealResponse, status_code=status.HTTP_201_CREATED)
-async def create_saved_meal(payload: CreateSavedMealRequest, user: dict = Depends(get_current_user)):
+def create_saved_meal(payload: CreateSavedMealRequest, user: dict = Depends(get_current_user)):
     """
     [CREATE] Saves a new Indian meal to the user's weekly meal plan in MongoDB.
     """
@@ -68,7 +68,7 @@ async def create_saved_meal(payload: CreateSavedMealRequest, user: dict = Depend
 
 
 @router.get("/", response_model=List[SavedMealResponse])
-async def get_all_saved_meals(user: dict = Depends(get_current_user)):
+def get_all_saved_meals(user: dict = Depends(get_current_user)):
     """
     [READ ALL] Retrieves all saved meals from MongoDB, sorted by newest first.
     """
@@ -84,7 +84,7 @@ async def get_all_saved_meals(user: dict = Depends(get_current_user)):
 
 
 @router.get("/{meal_id}", response_model=SavedMealResponse)
-async def get_single_meal(meal_id: str, user: dict = Depends(get_current_user)):
+def get_single_meal(meal_id: str, user: dict = Depends(get_current_user)):
     """
     [READ ONE] Retrieves a single meal by its unique MongoDB ObjectId.
     """
@@ -108,7 +108,7 @@ async def get_single_meal(meal_id: str, user: dict = Depends(get_current_user)):
 
 
 @router.put("/{meal_id}", response_model=SavedMealResponse)
-async def update_saved_meal(meal_id: str, payload: UpdateSavedMealRequest, user: dict = Depends(get_current_user)):
+def update_saved_meal(meal_id: str, payload: UpdateSavedMealRequest, user: dict = Depends(get_current_user)):
     """
     [UPDATE] Updates the notes or status (e.g. marked as 'completed' or 'cooking') of a saved meal.
     """
@@ -146,7 +146,7 @@ async def update_saved_meal(meal_id: str, payload: UpdateSavedMealRequest, user:
 
 
 @router.delete("/{meal_id}")
-async def delete_saved_meal(meal_id: str, user: dict = Depends(get_current_user)):
+def delete_saved_meal(meal_id: str, user: dict = Depends(get_current_user)):
     """
     [DELETE] Permanently removes a saved meal from MongoDB.
     """

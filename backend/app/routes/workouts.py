@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/workouts", tags=["Workouts & Yoga"])
 
 @router.post("/recommend", response_model=WorkoutRecommendationResponse)
 @limiter.limit("20/minute")
-async def recommend_workouts(
+def recommend_workouts(
     request: Request,
     payload: WorkoutRecommendationRequest,
     _user: dict = Depends(get_current_user),

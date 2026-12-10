@@ -42,7 +42,6 @@ def get_database():
         db = client[settings.DB_NAME]
         db["users"].create_index("email", unique=True)
         db["daily_logs"].create_index([("owner_email", 1), ("date", 1)], unique=True)
-        db["password_resets"].create_index("expires_at", expireAfterSeconds=0)
         is_connected = True
         print(f"[OK] Successfully connected to MongoDB Atlas: '{settings.DB_NAME}'")
         return db

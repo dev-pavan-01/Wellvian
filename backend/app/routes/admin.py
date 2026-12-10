@@ -33,7 +33,7 @@ def get_admin_user(credentials: HTTPAuthorizationCredentials | None = Depends(ad
 
 
 @router.get("/overview")
-async def admin_overview(_admin: dict = Depends(get_admin_user)):
+def admin_overview(_admin: dict = Depends(get_admin_user)):
     """Returns system metrics, registered users, saved meals, and recent AI queries."""
     db = get_database()
     if db is None:
@@ -76,7 +76,7 @@ async def admin_overview(_admin: dict = Depends(get_admin_user)):
 
 
 @router.delete("/users/{email}")
-async def delete_user(email: str, _admin: dict = Depends(get_admin_user)):
+def delete_user(email: str, _admin: dict = Depends(get_admin_user)):
     """Deletes a user account and their saved meals."""
     db = get_database()
     if db is None:

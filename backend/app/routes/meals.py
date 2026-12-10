@@ -16,7 +16,7 @@ router = APIRouter(prefix="/api/meals", tags=["Meals & Nutrition"])
 
 @router.post("/recommend", response_model=MealRecommendationResponse)
 @limiter.limit("20/minute")
-async def recommend_meals(
+def recommend_meals(
     request: Request,
     payload: MealRecommendationRequest,
     _user: dict = Depends(get_current_user),
@@ -55,7 +55,7 @@ async def recommend_meals(
 
 
 @router.get("/sample-pantry")
-async def get_sample_pantry():
+def get_sample_pantry():
     """Provides common Indian pantry ingredients to help user start."""
     return {
         "staples": ["moong dal", "toor dal", "rice", "atta (wheat flour)", "poha"],
@@ -67,7 +67,7 @@ async def get_sample_pantry():
 
 @router.post("/estimate", response_model=FoodEstimateResponse)
 @limiter.limit("20/minute")
-async def estimate_food(
+def estimate_food(
     request: Request,
     payload: FoodEstimateRequest,
     _user: dict = Depends(get_current_user),

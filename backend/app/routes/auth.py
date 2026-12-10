@@ -2,26 +2,22 @@
 Authentication Route Handler (Login & Registration)
 Hashes passwords with bcrypt, manages JWT sessions, and stores users in MongoDB.
 """
-import hashlib
 import secrets
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
 import jwt
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.config import settings
 from app.database import get_database
 from app.limiter import limiter
 from app.models.schemas import (
     AuthResponse,
-    ForgotPasswordRequest,
-    ResetPasswordRequest,
     UserLoginRequest,
     UserProfileUpdateRequest,
     UserRegisterRequest,
 )
-from app.services.email_service import send_password_reset_email
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -90,7 +86,7 @@ def create_jwt_token(email: str, name: str) -> str:
 
 @router.post("/register", response_model=AuthResponse)
 @limiter.limit("5/minute")
-async def register(request: Request, payload: UserRegisterRequest):
+def register(request: Request, payload: UserRegisterRequest):
     """Registers a new user account."""
     email = payload.email.strip().lower()
     if settings.ADMIN_EMAIL and email == settings.ADMIN_EMAIL.strip().lower():
@@ -135,7 +131,7 @@ async def register(request: Request, payload: UserRegisterRequest):
 
 @router.post("/login", response_model=AuthResponse)
 @limiter.limit("5/minute")
-async def login(request: Request, payload: UserLoginRequest):
+def login(request: Request, payload: UserLoginRequest):
     """Logs in an existing user or admin."""
     email = payload.email.strip().lower()
     if settings.ADMIN_EMAIL and settings.ADMIN_PASSWORD:
@@ -195,7 +191,7 @@ async def login(request: Request, payload: UserLoginRequest):
 
 
 @router.get("/profile")
-async def get_profile(user: dict = Depends(get_current_user)):
+def get_profile(user: dict = Depends(get_current_user)):
     """Returns the authenticated user's complete health profile and calculated targets."""
     db = get_database()
     if db is None:
@@ -207,7 +203,7 @@ async def get_profile(user: dict = Depends(get_current_user)):
 
 
 @router.put("/profile")
-async def update_profile(payload: UserProfileUpdateRequest, user: dict = Depends(get_current_user)):
+def update_profile(payload: UserProfileUpdateRequest, user: dict = Depends(get_current_user)):
     """Saves or updates the user's onboarding details and calculated diet targets."""
     db = get_database()
     if db is None:
@@ -234,71 +230,4 @@ async def update_profile(payload: UserProfileUpdateRequest, user: dict = Depends
     db["users"].update_one({"email": user["email"]}, {"$set": update_fields})
     doc = db["users"].find_one({"email": user["email"]}, {"password_hash": 0, "_id": 0})
     return {"success": True, "message": "Health profile saved.", "profile": doc}
-
-
-@router.post("/forgot-password")
-@limiter.limit("3/minute")
-async def forgot_password(
-    request: Request,
-    payload: ForgotPasswordRequest,
-    background_tasks: BackgroundTasks,
-):
-    """Generates a single-use reset token and emails it if the account exists."""
-    generic_msg = {"success": True, "message": "If an account with that email exists, a password reset link has been sent."}
-    db = get_database()
-    if db is None:
-        return generic_msg
-
-    email = payload.email.strip().lower()
-    user = db["users"].find_one({"email": email}, {"_id": 1})
-    raw_token = secrets.token_urlsafe(32)
-    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
-    if not user:
-        db["password_resets"].find_one({"email": email}, {"_id": 1})
-        return generic_msg
-
-    now = datetime.now(timezone.utc)
-    expires_at = now + timedelta(minutes=30)
-
-    db["password_resets"].delete_many({"email": email})
-    db["password_resets"].insert_one({
-        "email": email,
-        "token_hash": token_hash,
-        "expires_at": expires_at,
-        "created_at": now,
-    })
-
-    reset_link = f"{settings.FRONTEND_URL.rstrip('/')}/site/pages/reset.html?token={raw_token}"
-    background_tasks.add_task(send_password_reset_email, email, reset_link)
-    return generic_msg
-
-
-@router.post("/reset-password")
-@limiter.limit("5/minute")
-async def reset_password(request: Request, payload: ResetPasswordRequest):
-    """Validates a reset token, updates password_hash, and invalidates older user JWTs."""
-    db = get_database()
-    if db is None:
-        raise HTTPException(status_code=503, detail="Database is not connected.")
-
-    token_hash = hashlib.sha256(payload.token.encode("utf-8")).hexdigest()
-    reset_doc = db["password_resets"].find_one({"token_hash": token_hash})
-    if not reset_doc:
-        raise HTTPException(status_code=400, detail="Invalid or expired password reset link.")
-
-    expires_at = reset_doc.get("expires_at")
-    now = datetime.now(timezone.utc)
-    if not isinstance(expires_at, datetime):
-        raise HTTPException(status_code=400, detail="Invalid or expired password reset link.")
-    exp_aware = expires_at.replace(tzinfo=timezone.utc) if expires_at.tzinfo is None else expires_at
-    if exp_aware <= now:
-        db["password_resets"].delete_one({"_id": reset_doc["_id"]})
-        raise HTTPException(status_code=400, detail="Invalid or expired password reset link.")
-
-    db["users"].update_one(
-        {"email": reset_doc["email"]},
-        {"$set": {"password_hash": hash_password(payload.password), "password_changed_at": now}},
-    )
-    db["password_resets"].delete_one({"_id": reset_doc["_id"]})
-    return {"success": True, "message": "Password reset successfully. You can now log in."}
 

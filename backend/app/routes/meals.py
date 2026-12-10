@@ -3,7 +3,7 @@ Meals Route Handler
 Receives user ingredients, goals, and diet preferences, then returns Indian recipes.
 Optionally logs the history into MongoDB if connected.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Request
 from app.limiter import limiter
 from app.models.schemas import FoodEstimateRequest, FoodEstimateResponse, MealRecommendationRequest, MealRecommendationResponse
@@ -46,7 +46,7 @@ async def recommend_meals(
                 "diet": payload.diet,
                 "source": result["source"],
                 "recipe_count": len(result["recipes"]),
-                "created_at": datetime.utcnow()
+                "created_at": datetime.now(timezone.utc)
             })
         except Exception as e:
             print(f"Failed to log meal query to MongoDB: {e}")

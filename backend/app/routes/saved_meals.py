@@ -2,7 +2,7 @@
 CRUD Operations for Saved Meals
 Demonstrates full RESTful CRUD: Create, Read, Update, Delete with MongoDB.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -29,7 +29,7 @@ def serialize_meal(doc: dict) -> dict:
         "ingredients": doc.get("ingredients", []),
         "notes": doc.get("notes", ""),
         "status": doc.get("status", "planned"),
-        "created_at": created_at.isoformat() if created_at else datetime.utcnow().isoformat(),
+        "created_at": created_at.isoformat() if created_at else datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -56,7 +56,7 @@ async def create_saved_meal(payload: CreateSavedMealRequest, user: dict = Depend
         "notes": payload.notes or "",
         "status": "planned",
         "owner_email": user["email"],
-        "created_at": datetime.utcnow()
+        "created_at": datetime.now(timezone.utc)
     }
 
     result = db["saved_meals"].insert_one(meal_doc)
@@ -130,7 +130,7 @@ async def update_saved_meal(meal_id: str, payload: UpdateSavedMealRequest, user:
     if not update_fields:
         raise HTTPException(status_code=400, detail="No fields provided to update.")
 
-    update_fields["updated_at"] = datetime.utcnow()
+    update_fields["updated_at"] = datetime.now(timezone.utc)
 
     result = db["saved_meals"].update_one(
         {"_id": obj_id, "owner_email": user["email"]}, {"$set": update_fields}

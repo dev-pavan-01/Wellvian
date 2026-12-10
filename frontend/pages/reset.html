@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Set a new password for your Wellvian account.">
+    <title>Reset Password | Wellvian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <link rel="stylesheet" href="../css/login.css">
+</head>
+<body class="bg-[var(--bg-base)] text-[var(--text-primary)] antialiased font-sans flex items-center justify-center min-h-screen">
+    <main class="auth-shell w-full max-w-md px-4 py-8">
+        <a class="brand" href="intro.html" aria-label="Wellvian home">
+            <span class="brand-mark">W</span>
+            <span class="brand-text">wellvian</span>
+        </a>
+
+        <section class="auth-card" aria-labelledby="form-title">
+            <a class="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 mb-4" href="login.html">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                <span>Back to Log in</span>
+            </a>
+
+            <div class="auth-header">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">PASSWORD RESET</p>
+                <h1 id="form-title">Choose a new password</h1>
+                <p class="auth-sub">Enter a new password of at least 8 characters.</p>
+            </div>
+
+            <form id="resetForm" novalidate class="auth-form">
+                <div class="form-group">
+                    <label for="password">New password</label>
+                    <input id="password" name="password" type="password" autocomplete="new-password" placeholder="••••••••" class="auth-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm new password</label>
+                    <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="••••••••" class="auth-input" required>
+                </div>
+
+                <button class="auth-btn" type="submit">
+                    <span>Reset Password</span>
+                </button>
+
+                <p class="form-note text-xs text-[var(--text-secondary)] text-center mt-2" role="status">
+                    You will be redirected to log in after resetting.
+                </p>
+            </form>
+        </section>
+    </main>
+
+    <script src="../js/reset.js" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

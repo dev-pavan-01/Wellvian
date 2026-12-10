@@ -2,7 +2,7 @@
 Daily Tracking Route Handler
 Persists per-user, per-day water, food diary, and workout burn logs in MongoDB.
 """
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import re
 from typing import Any, Dict, List, Optional, Union
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -133,7 +133,7 @@ async def upsert_tracking_day(
                 "water_glasses": payload.water_glasses,
                 "diary": payload.diary,
                 "burn_log": [item.model_dump() for item in payload.burn_log],
-                "updated_at": datetime.utcnow(),
+                "updated_at": datetime.now(timezone.utc),
             }
         },
         upsert=True,

@@ -4,6 +4,7 @@ Wellvian FastAPI Application Entry Point
 from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -69,13 +70,7 @@ async def startup_event():
 
 @app.get("/", tags=["Health"])
 async def root():
-    return {
-        "app": "Wellvian API",
-        "status": "online",
-        "version": "1.0.0",
-        "docs_url": f"http://127.0.0.1:{settings.PORT}/docs",
-        "mongodb": check_db_health()
-    }
+    return RedirectResponse(url="/site/pages/intro.html", status_code=307)
 
 
 @app.get("/health", tags=["Health"])

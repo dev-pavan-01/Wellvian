@@ -39,12 +39,15 @@
         return `wellvian_dirty_${scope}_${date}`;
     }
 
+    let dirtyCounter = 0;
+
     function isDirty(scope, date) {
-        return localStorage.getItem(dirtyKey(scope, date)) === "1";
+        return localStorage.getItem(dirtyKey(scope, date)) !== null;
     }
 
     function markDirty(scope, date) {
-        localStorage.setItem(dirtyKey(scope, date), "1");
+        dirtyCounter += 1;
+        localStorage.setItem(dirtyKey(scope, date), `${Date.now()}_${dirtyCounter}`);
     }
 
     function clearDirty(scope, date) {
@@ -56,7 +59,7 @@
         const dates = new Set();
         for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
-            if (k && k.startsWith(prefix) && localStorage.getItem(k) === "1") {
+            if (k && k.startsWith(prefix) && localStorage.getItem(k) !== null) {
                 dates.add(k.slice(prefix.length));
             }
         }
@@ -97,13 +100,25 @@
         return false;
     }
 
+    const inFlightDates = new Set();
+    const rerunDates = new Set();
+
     async function putDayNow(date, useKeepalive = false) {
         const token = localStorage.getItem("wellvian_token");
         const scope = getUserScope();
         if (!token || scope === "guest") return false;
 
-        const payload = readDayFromLocal(scope, date);
+        if (inFlightDates.has(date)) {
+            rerunDates.add(date);
+            return false;
+        }
+
+        inFlightDates.add(date);
+        let needsRerun = false;
+        let okResult = false;
         try {
+            const v = localStorage.getItem(dirtyKey(scope, date));
+            const payload = readDayFromLocal(scope, date);
             const res = await fetch(`${SYNC_API_BASE}/api/tracking/day/${encodeURIComponent(date)}`, {
                 method: "PUT",
                 keepalive: Boolean(useKeepalive),
@@ -114,16 +129,27 @@
                 body: JSON.stringify(payload)
             });
             if (res.ok) {
-                clearDirty(scope, date);
-                return true;
+                if (localStorage.getItem(dirtyKey(scope, date)) === v) {
+                    clearDirty(scope, date);
+                    okResult = true;
+                } else {
+                    needsRerun = true;
+                }
+            } else {
+                const errText = await res.text().catch(() => "");
+                console.warn(`[WellvianSync] PUT /api/tracking/day/${date} failed: ${res.status} ${errText.slice(0, 200)}`);
             }
-            const errText = await res.text().catch(() => "");
-            console.warn(`[WellvianSync] PUT /api/tracking/day/${date} failed: ${res.status} ${errText.slice(0, 200)}`);
-            return false;
         } catch (e) {
             console.warn(`[WellvianSync] PUT /api/tracking/day/${date} failed:`, e);
-            return false;
+        } finally {
+            inFlightDates.delete(date);
         }
+
+        if (needsRerun || rerunDates.has(date)) {
+            rerunDates.delete(date);
+            return flushDirtyNow(useKeepalive).then(() => true);
+        }
+        return okResult;
     }
 
     let debounceTimer = null;
@@ -154,17 +180,22 @@
         if (!token || scope === "guest") return;
 
         const todayStr = getTodayStr();
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const abortTimer = controller ? setTimeout(() => controller.abort(), 4000) : null;
         try {
-            const res = await fetch(`${SYNC_API_BASE}/api/tracking/range?end=${encodeURIComponent(todayStr)}&days=30`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            const fetchOpts = { headers: { Authorization: `Bearer ${token}` } };
+            if (controller) fetchOpts.signal = controller.signal;
+            const res = await fetch(`${SYNC_API_BASE}/api/tracking/range?end=${encodeURIComponent(todayStr)}&days=30`, fetchOpts);
+            if (abortTimer) clearTimeout(abortTimer);
             if (!res.ok) return;
             const data = await res.json();
             const days = (data && data.days) ? data.days : {};
 
             for (const [date, entry] of Object.entries(days)) {
-                if (isDirty(scope, date)) {
-                    await putDayNow(date);
+                if (isDirty(scope, date) || inFlightDates.has(date)) {
+                    if (isDirty(scope, date)) {
+                        await putDayNow(date);
+                    }
                     continue;
                 }
                 const localDay = readDayFromLocal(scope, date);
@@ -185,10 +216,11 @@
                 }
             }
 
-            if (!(todayStr in days) && !isDirty(scope, todayStr) && hasActivity(readDayFromLocal(scope, todayStr))) {
+            if (!(todayStr in days) && !isDirty(scope, todayStr) && !inFlightDates.has(todayStr) && hasActivity(readDayFromLocal(scope, todayStr))) {
                 await putDayNow(todayStr);
             }
         } catch (e) {
+            if (abortTimer) clearTimeout(abortTimer);
             // Silent fallback to localStorage
         }
     }
@@ -227,7 +259,10 @@
         return streak;
     }
 
-    const ready = hydrate().catch(() => {});
+    const ready = Promise.race([
+        hydrate().catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, 5000))
+    ]);
 
     window.wellvianSync = {
         hydrate,

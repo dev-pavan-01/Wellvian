@@ -1,0 +1,239 @@
+// ==========================================================================
+// WELLVIAN SYNC.JS — MongoDB Daily Tracking Sync & Streak Calculator
+// ==========================================================================
+(function () {
+    const SYNC_API_BASE = (["localhost", "127.0.0.1", ""].includes(location.hostname) && location.port !== "8000")
+        ? "http://127.0.0.1:8000"
+        : location.origin;
+
+    function getUserScope() {
+        try {
+            const u = JSON.parse(localStorage.getItem("wellvian_user") || "{}");
+            return (u.email || "guest").toLowerCase().replace(/[^a-z0-9@._-]/g, "_");
+        } catch (e) {
+            return "guest";
+        }
+    }
+
+    function formatDate(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getTodayStr() {
+        return formatDate(new Date());
+    }
+
+    function waterKey(scope, date) {
+        return `wellvian_water_count_${scope}_${date}`;
+    }
+
+    function diaryKey(scope, date) {
+        return `wellvian_food_diary_${scope}_${date}`;
+    }
+
+    function burnKey(scope, date) {
+        return `wellvian_burn_${scope}_${date}`;
+    }
+
+    function dirtyKey(scope, date) {
+        return `wellvian_dirty_${scope}_${date}`;
+    }
+
+    function isDirty(scope, date) {
+        return localStorage.getItem(dirtyKey(scope, date)) === "1";
+    }
+
+    function markDirty(scope, date) {
+        localStorage.setItem(dirtyKey(scope, date), "1");
+    }
+
+    function clearDirty(scope, date) {
+        localStorage.removeItem(dirtyKey(scope, date));
+    }
+
+    function getAllDirtyDates(scope) {
+        const prefix = `wellvian_dirty_${scope}_`;
+        const dates = new Set();
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(prefix) && localStorage.getItem(k) === "1") {
+                dates.add(k.slice(prefix.length));
+            }
+        }
+        return Array.from(dates);
+    }
+
+    function readDayFromLocal(scope, date) {
+        let water = parseInt(localStorage.getItem(waterKey(scope, date)) || "0", 10);
+        if (isNaN(water) || water < 0) water = 0;
+        if (water > 50) water = 50;
+
+        let diary = {};
+        try {
+            const rawDiary = localStorage.getItem(diaryKey(scope, date));
+            const parsed = rawDiary ? JSON.parse(rawDiary) : {};
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+                diary = parsed;
+            }
+        } catch (e) {}
+
+        let burnLog = [];
+        try {
+            const rawBurn = localStorage.getItem(burnKey(scope, date));
+            const parsed = rawBurn ? JSON.parse(rawBurn) : [];
+            if (Array.isArray(parsed)) burnLog = parsed;
+        } catch (e) {}
+
+        return { water_glasses: water, diary, burn_log: burnLog };
+    }
+
+    function hasActivity(dayData) {
+        if (!dayData) return false;
+        if ((Number(dayData.water_glasses) || 0) > 0) return true;
+        if (Array.isArray(dayData.burn_log) && dayData.burn_log.length > 0) return true;
+        if (dayData.diary && typeof dayData.diary === "object") {
+            return Object.values(dayData.diary).some((items) => Array.isArray(items) && items.length > 0);
+        }
+        return false;
+    }
+
+    async function putDayNow(date, useKeepalive = false) {
+        const token = localStorage.getItem("wellvian_token");
+        const scope = getUserScope();
+        if (!token || scope === "guest") return false;
+
+        const payload = readDayFromLocal(scope, date);
+        try {
+            const res = await fetch(`${SYNC_API_BASE}/api/tracking/day/${encodeURIComponent(date)}`, {
+                method: "PUT",
+                keepalive: Boolean(useKeepalive),
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                clearDirty(scope, date);
+                return true;
+            }
+            const errText = await res.text().catch(() => "");
+            console.warn(`[WellvianSync] PUT /api/tracking/day/${date} failed: ${res.status} ${errText.slice(0, 200)}`);
+            return false;
+        } catch (e) {
+            console.warn(`[WellvianSync] PUT /api/tracking/day/${date} failed:`, e);
+            return false;
+        }
+    }
+
+    let debounceTimer = null;
+
+    function flushDirtyNow(useKeepalive = false) {
+        if (debounceTimer) {
+            clearTimeout(debounceTimer);
+            debounceTimer = null;
+        }
+        const scope = getUserScope();
+        const toFlush = getAllDirtyDates(scope);
+        return Promise.all(toFlush.map((d) => putDayNow(d, useKeepalive)));
+    }
+
+    function saveDay(date) {
+        const targetDate = date || getTodayStr();
+        const scope = getUserScope();
+        markDirty(scope, targetDate);
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            flushDirtyNow(false);
+        }, 800);
+    }
+
+    async function hydrate() {
+        const token = localStorage.getItem("wellvian_token");
+        const scope = getUserScope();
+        if (!token || scope === "guest") return;
+
+        const todayStr = getTodayStr();
+        try {
+            const res = await fetch(`${SYNC_API_BASE}/api/tracking/range?end=${encodeURIComponent(todayStr)}&days=30`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const days = (data && data.days) ? data.days : {};
+
+            for (const [date, entry] of Object.entries(days)) {
+                if (isDirty(scope, date)) {
+                    await putDayNow(date);
+                    continue;
+                }
+                const localDay = readDayFromLocal(scope, date);
+                if (hasActivity(localDay) && !hasActivity(entry)) {
+                    continue;
+                }
+                const w = entry && entry.water_glasses !== undefined ? entry.water_glasses : 0;
+                const d = entry && entry.diary ? entry.diary : {};
+                const b = entry && Array.isArray(entry.burn_log) ? entry.burn_log : [];
+                localStorage.setItem(waterKey(scope, date), String(w));
+                localStorage.setItem(diaryKey(scope, date), JSON.stringify(d));
+                localStorage.setItem(burnKey(scope, date), JSON.stringify(b));
+            }
+
+            for (const dirtyDate of getAllDirtyDates(scope)) {
+                if (!(dirtyDate in days)) {
+                    await putDayNow(dirtyDate);
+                }
+            }
+
+            if (!(todayStr in days) && !isDirty(scope, todayStr) && hasActivity(readDayFromLocal(scope, todayStr))) {
+                await putDayNow(todayStr);
+            }
+        } catch (e) {
+            // Silent fallback to localStorage
+        }
+    }
+
+    if (typeof window !== "undefined" && window.addEventListener) {
+        window.addEventListener("pagehide", () => flushDirtyNow(true));
+    }
+    if (typeof document !== "undefined" && document.addEventListener) {
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "hidden") {
+                flushDirtyNow(true);
+            }
+        });
+    }
+
+    function computeStreak(todayStr) {
+        const scope = getUserScope();
+        const baseStr = todayStr || getTodayStr();
+        const parts = baseStr.split("-").map((n) => parseInt(n, 10));
+        if (parts.length !== 3 || parts.some(isNaN)) return 0;
+
+        const baseDate = new Date(parts[0], parts[1] - 1, parts[2]);
+        let offset = hasActivity(readDayFromLocal(scope, baseStr)) ? 0 : 1;
+        let streak = 0;
+
+        while (offset < 60) {
+            const dt = new Date(baseDate);
+            dt.setDate(baseDate.getDate() - offset);
+            const dStr = formatDate(dt);
+            if (!hasActivity(readDayFromLocal(scope, dStr))) {
+                break;
+            }
+            streak += 1;
+            offset += 1;
+        }
+        return streak;
+    }
+
+    const ready = hydrate().catch(() => {});
+
+    window.wellvianSync = {
+        hydrate,
+        saveDay,
+        computeStreak,
+        ready,
+        getTodayStr
+    };
+})();

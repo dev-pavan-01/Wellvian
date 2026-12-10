@@ -125,14 +125,14 @@
                         <span class="stat-icon"><i data-lucide="droplets" class="w-5 h-5"></i></span>
                         <div>
                             <p class="stat-label">Water Hydration</p>
-                            <p class="stat-value" id="statWaterToday">5 <small>glasses</small></p>
+                            <p class="stat-value" id="statWaterToday">0 <small>glasses</small></p>
                         </div>
                     </article>
                     <article class="stat-card">
                         <span class="stat-icon"><i data-lucide="flame" class="w-5 h-5"></i></span>
                         <div>
                             <p class="stat-label">Day Streak</p>
-                            <p class="stat-value">7 <small>days</small></p>
+                            <p class="stat-value" id="statStreak">0 <small>days</small></p>
                         </div>
                     </article>
                     <article class="stat-card">
@@ -249,6 +249,7 @@
     <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
     <script src="../js/sidebar.js" defer></script>
+    <script src="../js/sync.js" defer></script>
     <script src="../js/dashboard.js" defer></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {

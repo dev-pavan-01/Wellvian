@@ -10,7 +10,7 @@ from slowapi.errors import RateLimitExceeded
 from app.config import settings
 from app.database import check_db_health, get_database
 from app.limiter import limiter
-from app.routes import admin, auth, meals, saved_meals, workouts
+from app.routes import admin, auth, meals, saved_meals, tracking, workouts
 
 is_prod = settings.ENV == "production"
 allowed_origins = [o.strip() for o in settings.ALLOWED_ORIGINS.split(",") if o.strip()]
@@ -50,6 +50,7 @@ app.include_router(saved_meals.router)
 app.include_router(workouts.router)
 app.include_router(auth.router)
 app.include_router(admin.router)
+app.include_router(tracking.router)
 
 frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend"
 if frontend_dir.is_dir():

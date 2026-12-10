@@ -5,7 +5,10 @@
 
 const API_BASE_URL = (["localhost","127.0.0.1",""].includes(location.hostname) && location.port !== "8000") ? "http://127.0.0.1:8000" : location.origin;
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    if (window.wellvianSync?.ready) {
+        await window.wellvianSync.ready;
+    }
     if (window.lucide) lucide.createIcons();
 
     const exercises = window.WELLVIAN_EXERCISES || [];
@@ -107,6 +110,9 @@ document.addEventListener("DOMContentLoaded", () => {
         clearBurnLogBtn.addEventListener("click", () => {
             if (window.getTodayBurnKey) {
                 localStorage.removeItem(window.getTodayBurnKey());
+                const d = new Date();
+                const todayStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+                window.wellvianSync?.saveDay(todayStr);
                 refreshBurnUI();
             }
         });

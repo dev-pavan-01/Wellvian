@@ -26,7 +26,10 @@ function getTodayDateStr() {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    if (window.wellvianSync?.ready) {
+        await window.wellvianSync.ready;
+    }
 
     const userScope = getUserScope();
     const todayStr = getTodayDateStr();
@@ -44,7 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isNaN(savedWater) || savedWater < 0) savedWater = 0;
     if (savedWater > glassBtns.length) savedWater = glassBtns.length;
 
-    function renderWater(count) {
+    function renderWater(count, shouldSync = false) {
         glassBtns.forEach((btn, index) => {
             if (index < count) {
                 btn.classList.add("filled");
@@ -64,6 +67,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         localStorage.setItem(waterKey, String(count));
+        if (shouldSync) {
+            window.wellvianSync?.saveDay(todayStr);
+        }
     }
 
     glassBtns.forEach((btn, index) => {
@@ -71,12 +77,12 @@ document.addEventListener("DOMContentLoaded", () => {
             const currentFilled = document.querySelectorAll(".glass-btn.filled").length;
             // If user clicks on the exact last filled glass, decrement by 1
             let nextCount = (index + 1 === currentFilled) ? index : index + 1;
-            renderWater(nextCount);
+            renderWater(nextCount, true);
         });
     });
 
     // Initial render
-    renderWater(savedWater);
+    renderWater(savedWater, false);
 
     // -------------------------------------------------------------------------
     // 2. Interactive Food Diary (Load, Add, Delete, Calculate Totals)
@@ -92,6 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function saveDiaryData(data) {
         localStorage.setItem(diaryKey, JSON.stringify(data));
+        window.wellvianSync?.saveDay(todayStr);
         renderDiary();
     }
 

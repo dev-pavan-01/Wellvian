@@ -3,7 +3,10 @@
 // Reads daily auto-refreshing food diary, fibre, water, and burned calories
 // ==========================================================================
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    if (window.wellvianSync?.ready) {
+        await window.wellvianSync.ready;
+    }
     const TEAL = "#2a7d6e";
     const TEAL_DARK = "#1e5f53";
     const TEAL_SOFT = "rgba(42, 125, 110, 0.14)";
@@ -96,16 +99,83 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }, 120);
 
+    // 3b. Compute & Render Earned Health Milestones (last 30 days)
+    const streak = window.wellvianSync?.computeStreak ? window.wellvianSync.computeStreak(todayStr) : 0;
+    let totalWorkouts30d = 0;
+    let curHydrationRun = 0;
+    let maxHydrationRun = 0;
+    for (let offset = 29; offset >= 0; offset--) {
+        const dt = new Date(dNow);
+        dt.setDate(dNow.getDate() - offset);
+        const dStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        try {
+            const bLog = JSON.parse(localStorage.getItem(`wellvian_burn_${scope}_${dStr}`) || "[]");
+            if (Array.isArray(bLog)) totalWorkouts30d += bLog.length;
+        } catch (e) {}
+        const wCount = parseInt(localStorage.getItem(`wellvian_water_count_${scope}_${dStr}`) || "0", 10) || 0;
+        if (wCount >= 8) {
+            curHydrationRun += 1;
+            if (curHydrationRun > maxHydrationRun) maxHydrationRun = curHydrationRun;
+        } else {
+            curHydrationRun = 0;
+        }
+    }
+
+    let profileCompleted = false;
+    try {
+        const u = JSON.parse(localStorage.getItem("wellvian_user") || "{}");
+        profileCompleted = Boolean(u.profile_completed);
+    } catch (e) {}
+
+    function setBadge(id, unlocked, lockedText) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (unlocked) {
+            el.textContent = "✓ Unlocked";
+            el.className = "mt-2 inline-block text-[10px] font-bold text-[#2a7d6e] bg-emerald-500/10 px-2 py-0.5 rounded-full";
+        } else {
+            el.textContent = `🔒 ${lockedText}`;
+            el.className = "mt-2 inline-block text-[10px] font-bold text-[var(--text-secondary)] bg-[var(--bg-elevated)] px-2 py-0.5 rounded-full";
+        }
+    }
+
+    setBadge("badgeStreakStatus", streak >= 7, `${Math.min(streak, 7)}/7 days`);
+    setBadge("badgeWorkoutsStatus", totalWorkouts30d >= 15, `${Math.min(totalWorkouts30d, 15)}/15 workouts`);
+    setBadge("badgeHydrationStatus", maxHydrationRun >= 5, `${Math.min(maxHydrationRun, 5)}/5 days`);
+    setBadge("badgeAccountStatus", profileCompleted, "Profile incomplete");
+
     // 4. Render Chart.js Charts
     if (typeof Chart === "undefined") return;
 
-    const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    const todayIdx = (new Date().getDay() + 6) % 7;
-    const weeklyIntake = [0, 0, 0, 0, 0, 0, 0];
-    weeklyIntake[todayIdx] = todayIntake;
+    const days = [];
+    const weeklyIntake = [];
+    const weeklyBurn = [];
+    for (let offset = 6; offset >= 0; offset--) {
+        const dt = new Date(dNow);
+        dt.setDate(dNow.getDate() - offset);
+        const dStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        days.push(dt.toLocaleDateString("en-IN", { month: "short", day: "numeric" }));
 
-    const weeklyBurn = [0, 0, 0, 0, 0, 0, 0];
-    weeklyBurn[todayIdx] = todayBurn;
+        let dayIn = 0;
+        try {
+            const dObj = JSON.parse(localStorage.getItem(`wellvian_food_diary_${scope}_${dStr}`) || "{}");
+            ["breakfast", "lunch", "dinner", "snacks"].forEach((slot) => {
+                (dObj[slot] || []).forEach((item) => {
+                    dayIn += Number(item.kcal) || 0;
+                });
+            });
+        } catch (e) {}
+        weeklyIntake.push(dayIn);
+
+        let dayBurn = 0;
+        try {
+            const bArr = JSON.parse(localStorage.getItem(`wellvian_burn_${scope}_${dStr}`) || "[]");
+            if (Array.isArray(bArr)) {
+                dayBurn = bArr.reduce((sum, x) => sum + (Number(x.caloriesBurned) || 0), 0);
+            }
+        } catch (e) {}
+        weeklyBurn.push(dayBurn);
+    }
 
     const hasData = todayIntake > 0 || todayProtein > 0 || todayFibre > 0;
 

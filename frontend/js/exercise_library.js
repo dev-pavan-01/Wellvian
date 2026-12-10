@@ -350,6 +350,9 @@ window.logBurnedExercise = function (exercise, durationSeconds) {
     };
     log.unshift(entry);
     localStorage.setItem(window.getTodayBurnKey(), JSON.stringify(log));
+    const d = new Date();
+    const todayStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    window.wellvianSync?.saveDay(todayStr);
     return entry;
 };
 

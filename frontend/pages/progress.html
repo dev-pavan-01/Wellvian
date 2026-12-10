@@ -183,31 +183,31 @@
                     </h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center">
-                            <span class="text-2xl mb-1 block">🍲</span>
-                            <h4 class="text-xs font-bold text-[var(--text-primary)]">7-Day Superfood Streak</h4>
-                            <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">Dals &amp; lentils consumed daily</p>
-                            <span class="mt-2 inline-block text-[10px] font-bold text-[#2a7d6e] bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Unlocked</span>
+                            <span class="text-2xl mb-1 block">🔥</span>
+                            <h4 class="text-xs font-bold text-[var(--text-primary)]">7-Day Logging Streak</h4>
+                            <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">Log water, meals, or workouts daily</p>
+                            <span id="badgeStreakStatus" class="mt-2 inline-block text-[10px] font-bold text-[var(--text-secondary)] bg-[var(--bg-elevated)] px-2 py-0.5 rounded-full">🔒 0/7 days</span>
                         </div>
 
                         <div class="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center">
                             <span class="text-2xl mb-1 block">🧘</span>
-                            <h4 class="text-xs font-bold text-[var(--text-primary)]">Surya Namaskar Flow</h4>
-                            <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">15 guided routines completed</p>
-                            <span class="mt-2 inline-block text-[10px] font-bold text-[#2a7d6e] bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Unlocked</span>
+                            <h4 class="text-xs font-bold text-[var(--text-primary)]">15 Workouts Logged</h4>
+                            <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">15 workouts completed in 30 days</p>
+                            <span id="badgeWorkoutsStatus" class="mt-2 inline-block text-[10px] font-bold text-[var(--text-secondary)] bg-[var(--bg-elevated)] px-2 py-0.5 rounded-full">🔒 0/15 workouts</span>
                         </div>
 
                         <div class="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center">
                             <span class="text-2xl mb-1 block">💧</span>
                             <h4 class="text-xs font-bold text-[var(--text-primary)]">Hydration Champion</h4>
                             <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">8 glasses met 5 days straight</p>
-                            <span class="mt-2 inline-block text-[10px] font-bold text-[#2a7d6e] bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Unlocked</span>
+                            <span id="badgeHydrationStatus" class="mt-2 inline-block text-[10px] font-bold text-[var(--text-secondary)] bg-[var(--bg-elevated)] px-2 py-0.5 rounded-full">🔒 0/5 days</span>
                         </div>
 
                         <div class="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-center">
                             <span class="text-2xl mb-1 block">⚡</span>
                             <h4 class="text-xs font-bold text-[var(--text-primary)]">Account Synced</h4>
                             <p class="text-[11px] text-[var(--text-secondary)] mt-0.5">Personal meal plan active</p>
-                            <span class="mt-2 inline-block text-[10px] font-bold text-[#2a7d6e] bg-emerald-500/10 px-2 py-0.5 rounded-full">✓ Unlocked</span>
+                            <span id="badgeAccountStatus" class="mt-2 inline-block text-[10px] font-bold text-[var(--text-secondary)] bg-[var(--bg-elevated)] px-2 py-0.5 rounded-full">🔒 Profile incomplete</span>
                         </div>
                     </div>
                 </section>
@@ -224,6 +224,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script src="../js/sidebar.js" defer></script>
+    <script src="../js/sync.js" defer></script>
     <script src="../js/progress.js" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {

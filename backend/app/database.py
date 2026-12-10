@@ -41,6 +41,7 @@ def get_database():
         client.admin.command("ping")
         db = client[settings.DB_NAME]
         db["users"].create_index("email", unique=True)
+        db["daily_logs"].create_index([("owner_email", 1), ("date", 1)], unique=True)
         is_connected = True
         print(f"[OK] Successfully connected to MongoDB Atlas: '{settings.DB_NAME}'")
         return db

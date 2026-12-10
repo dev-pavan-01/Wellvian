@@ -87,4 +87,5 @@ async def delete_user(email: str, _admin: dict = Depends(get_admin_user)):
     if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="User not found.")
     db["saved_meals"].delete_many({"owner_email": clean_email})
+    db["daily_logs"].delete_many({"owner_email": clean_email})
     return {"success": True, "message": f"Deleted user {clean_email} and their saved meals."}

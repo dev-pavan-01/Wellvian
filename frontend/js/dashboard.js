@@ -5,7 +5,10 @@
 
 const API_BASE_URL = (["localhost","127.0.0.1",""].includes(location.hostname) && location.port !== "8000") ? "http://127.0.0.1:8000" : location.origin;
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    if (window.wellvianSync?.ready) {
+        await window.wellvianSync.ready;
+    }
 
     // 1. Show today's date in Indian format (e.g. "Wednesday, Nov 4")
     const dateLabel = document.getElementById("todayDate");
@@ -62,6 +65,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (statWaterToday) {
         const savedWater = localStorage.getItem(`wellvian_water_count_${userScope}_${todayStr}`) || "0";
         statWaterToday.innerHTML = `${savedWater} <small>glasses</small>`;
+    }
+
+    // 4a. Load real Day Streak from sync.js
+    const statStreak = document.getElementById("statStreak");
+    if (statStreak) {
+        const streakVal = window.wellvianSync?.computeStreak ? window.wellvianSync.computeStreak(todayStr) : 0;
+        statStreak.innerHTML = `${streakVal} <small>days</small>`;
     }
 
     // 4b. Load today's burned calories from Workouts & Yoga log (per user)

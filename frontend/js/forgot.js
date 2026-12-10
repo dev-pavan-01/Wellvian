@@ -35,7 +35,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 body: JSON.stringify({ email })
             });
             const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.detail || "Unable to process request.");
+            if (!res.ok) {
+                if (res.status === 429) {
+                    throw new Error("Too many attempts. Please wait a minute and try again.");
+                }
+                const detail = data?.detail;
+                const msg = typeof detail === "string"
+                    ? detail
+                    : Array.isArray(detail)
+                        ? (detail[0]?.msg || "Unable to process request.")
+                        : (detail?.msg || "Unable to process request.");
+                throw new Error(msg);
+            }
             if (statusNote) {
                 statusNote.textContent = data.message || "If an account with that email exists, a password reset link has been sent.";
                 statusNote.style.color = "#2a7d6e";

@@ -66,7 +66,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 body: JSON.stringify({ token, password })
             });
             const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.detail || "Invalid or expired reset link.");
+            if (!res.ok) {
+                if (res.status === 429) {
+                    throw new Error("Too many attempts. Please wait a minute and try again.");
+                }
+                const detail = data?.detail;
+                const msg = typeof detail === "string"
+                    ? detail
+                    : Array.isArray(detail)
+                        ? (detail[0]?.msg || "Invalid or expired reset link.")
+                        : (detail?.msg || "Invalid or expired reset link.");
+                throw new Error(msg);
+            }
             if (statusNote) {
                 statusNote.textContent = "Password reset! Redirecting to log in...";
                 statusNote.style.color = "#2a7d6e";

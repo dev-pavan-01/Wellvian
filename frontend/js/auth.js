@@ -117,7 +117,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 const data = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(data.detail || "Authentication failed");
+                    if (response.status === 429) {
+                        throw new Error("Too many attempts. Please wait a minute and try again.");
+                    }
+                    const detail = data?.detail;
+                    const msg = typeof detail === "string"
+                        ? detail
+                        : Array.isArray(detail)
+                            ? (detail[0]?.msg || "Authentication failed")
+                            : (detail?.msg || "Authentication failed");
+                    throw new Error(msg);
                 }
 
                 if (data.token && data.user?.role === "admin") {

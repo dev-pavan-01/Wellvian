@@ -58,7 +58,7 @@ def get_current_user(
                     else pwd_changed_at.timestamp()
                 )
                 iat_ts = float(claims.get("iat") or 0)
-                if pwd_ts > iat_ts:
+                if int(pwd_ts) > int(iat_ts):
                     raise HTTPException(status_code=401, detail="Session invalidated by password change. Please log in again.")
         return {"email": email, "name": claims.get("name", "User")}
     except jwt.PyJWTError:
@@ -251,11 +251,12 @@ async def forgot_password(
 
     email = payload.email.strip().lower()
     user = db["users"].find_one({"email": email}, {"_id": 1})
-    if not user:
-        return generic_msg
-
     raw_token = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    if not user:
+        db["password_resets"].find_one({"email": email}, {"_id": 1})
+        return generic_msg
+
     now = datetime.now(timezone.utc)
     expires_at = now + timedelta(minutes=30)
 

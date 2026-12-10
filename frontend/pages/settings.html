@@ -8,7 +8,7 @@
     <!-- Tailwind CSS & Lucide Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
     <link rel="stylesheet" href="../css/dashboard.css">
     <link rel="stylesheet" href="../css/pages.css">
 </head>
@@ -288,7 +288,8 @@
             badge.className = 'px-3 py-1 rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] text-xs font-bold';
 
             try {
-                const res = await fetch('http://127.0.0.1:8000/api/meals/sample-pantry');
+                const API_BASE_URL = (["localhost","127.0.0.1",""].includes(location.hostname) && location.port !== "8000") ? "http://127.0.0.1:8000" : location.origin;
+                const res = await fetch(`${API_BASE_URL}/api/meals/sample-pantry`);
                 if (res.ok) {
                     badge.textContent = '✓ Connected to Atlas';
                     badge.className = 'px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[#2a7d6e] text-xs font-bold';

@@ -2,18 +2,17 @@
 Authentication Route Handler (Login & Registration)
 Hashes passwords with bcrypt, manages JWT sessions, and stores users in MongoDB.
 """
-import json
-import urllib.parse
-import urllib.request
+import secrets
 from datetime import datetime, timedelta
 
 import bcrypt
 import jwt
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.config import settings
 from app.database import get_database
-from app.models.schemas import AuthResponse, GoogleAuthRequest, UserLoginRequest, UserProfileUpdateRequest, UserRegisterRequest
+from app.limiter import limiter
+from app.models.schemas import AuthResponse, UserLoginRequest, UserProfileUpdateRequest, UserRegisterRequest
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -35,6 +34,11 @@ def get_current_user(
         email = claims.get("sub")
         if not email:
             raise HTTPException(status_code=401, detail="Invalid authentication token.")
+        if claims.get("role") == "admin":
+            return {"email": email, "name": claims.get("name", "Admin"), "role": "admin"}
+        db = get_database()
+        if db is not None and not db["users"].find_one({"email": email}, {"_id": 1}):
+            raise HTTPException(status_code=401, detail="Invalid or expired session. Please log in again.")
         return {"email": email, "name": claims.get("name", "User")}
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid or expired session. Please log in again.")
@@ -52,19 +56,24 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def create_jwt_token(email: str, name: str) -> str:
-    """Creates a signed JWT token valid for 7 days."""
+    """Creates a signed JWT token valid for 24 hours."""
     payload = {
         "sub": email,
         "name": name,
-        "exp": datetime.utcnow() + timedelta(days=7),
+        "exp": datetime.utcnow() + timedelta(hours=24),
         "iat": datetime.utcnow()
     }
     return jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
 
 
 @router.post("/register", response_model=AuthResponse)
-async def register(payload: UserRegisterRequest):
+@limiter.limit("5/minute")
+async def register(request: Request, payload: UserRegisterRequest):
     """Registers a new user account."""
+    email = payload.email.strip().lower()
+    if settings.ADMIN_EMAIL and email == settings.ADMIN_EMAIL.strip().lower():
+        raise HTTPException(status_code=403, detail="This email address cannot be registered.")
+
     db = get_database()
     if db is None:
         raise HTTPException(
@@ -73,7 +82,6 @@ async def register(payload: UserRegisterRequest):
         )
 
     users_col = db["users"]
-    email = payload.email.strip().lower()
     existing_user = users_col.find_one({"email": email})
     if existing_user:
         raise HTTPException(status_code=409, detail="An account with this email already exists.")
@@ -104,8 +112,28 @@ async def register(payload: UserRegisterRequest):
 
 
 @router.post("/login", response_model=AuthResponse)
-async def login(payload: UserLoginRequest):
-    """Logs in an existing user."""
+@limiter.limit("5/minute")
+async def login(request: Request, payload: UserLoginRequest):
+    """Logs in an existing user or admin."""
+    email = payload.email.strip().lower()
+    if settings.ADMIN_EMAIL and settings.ADMIN_PASSWORD:
+        email_match = secrets.compare_digest(email, settings.ADMIN_EMAIL.strip().lower())
+        pass_match = secrets.compare_digest(payload.password, settings.ADMIN_PASSWORD)
+        if email_match and pass_match:
+            token_payload = {
+                "sub": settings.ADMIN_EMAIL.strip().lower(),
+                "role": "admin",
+                "exp": datetime.utcnow() + timedelta(hours=8),
+                "iat": datetime.utcnow(),
+            }
+            token = jwt.encode(token_payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+            return {
+                "success": True,
+                "message": "Admin authenticated.",
+                "user": {"email": settings.ADMIN_EMAIL.strip().lower(), "role": "admin"},
+                "token": token,
+            }
+
     db = get_database()
     if db is None:
         raise HTTPException(
@@ -113,8 +141,9 @@ async def login(payload: UserLoginRequest):
             detail="Account storage is unavailable. Please try again later.",
         )
 
-    user = db["users"].find_one({"email": payload.email.strip().lower()})
-    if not user or not verify_password(payload.password, user.get("password_hash", "")):
+    user = db["users"].find_one({"email": email})
+    password_hash = user.get("password_hash") if user else None
+    if not user or not password_hash or not verify_password(payload.password, password_hash):
         raise HTTPException(status_code=401, detail="Invalid email or password.")
 
     token = create_jwt_token(user["email"], user["name"])
@@ -138,69 +167,6 @@ async def login(payload: UserLoginRequest):
             "sex": user.get("sex"),
             "activity_level": user.get("activity_level"),
         },
-        "token": token,
-    }
-
-
-@router.get("/google-config")
-async def google_config():
-    """Returns Google OAuth client ID if configured."""
-    return {"client_id": settings.GOOGLE_CLIENT_ID or ""}
-
-
-@router.post("/google", response_model=AuthResponse)
-async def google_login(payload: GoogleAuthRequest):
-    """Logs in or registers a user via Google Sign-In."""
-    db = get_database()
-    if db is None:
-        raise HTTPException(
-            status_code=503,
-            detail="Account storage is unavailable. Please try again later.",
-        )
-
-    email = None
-    name = None
-
-    if payload.credential:
-        try:
-            url = f"https://oauth2.googleapis.com/tokeninfo?id_token={urllib.parse.quote(payload.credential)}"
-            with urllib.request.urlopen(url, timeout=10) as resp:
-                info = json.loads(resp.read().decode("utf-8"))
-            if settings.GOOGLE_CLIENT_ID and info.get("aud") != settings.GOOGLE_CLIENT_ID:
-                raise HTTPException(status_code=401, detail="Google token audience mismatch.")
-            email = (info.get("email") or "").strip().lower()
-            name = (info.get("name") or email.split("@")[0]).strip()
-        except HTTPException:
-            raise
-        except Exception:
-            raise HTTPException(status_code=401, detail="Invalid Google credential token.")
-    elif payload.email:
-        email = payload.email.strip().lower()
-        name = (payload.name or email.split("@")[0]).strip()
-
-    if not email or "@" not in email:
-        raise HTTPException(status_code=400, detail="Valid Google email is required.")
-
-    users_col = db["users"]
-    user = users_col.find_one({"email": email})
-    if not user:
-        user_doc = {
-            "name": name or "Google User",
-            "email": email,
-            "auth_provider": "google",
-            "goal": "balanced",
-            "diet": "vegetarian",
-            "created_at": datetime.utcnow(),
-        }
-        users_col.insert_one(user_doc)
-        user = user_doc
-
-    display_name = user.get("name", name or "Google User")
-    token = create_jwt_token(email, display_name)
-    return {
-        "success": True,
-        "message": "Signed in with Google!",
-        "user": {"name": display_name, "email": email, "goal": user.get("goal", "balanced"), "profile_completed": bool(user.get("profile_completed", False))},
         "token": token,
     }
 

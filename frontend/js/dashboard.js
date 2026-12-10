@@ -3,7 +3,7 @@
 // Shows: today's date, personalized greeting, live stats from MongoDB & tracking
 // ==========================================================================
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = (["localhost","127.0.0.1",""].includes(location.hostname) && location.port !== "8000") ? "http://127.0.0.1:8000" : location.origin;
 
 document.addEventListener("DOMContentLoaded", () => {
 

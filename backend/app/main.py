@@ -1,26 +1,48 @@
 """
 Wellvian FastAPI Application Entry Point
 """
-from fastapi import FastAPI
+from pathlib import Path
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 from app.config import settings
 from app.database import check_db_health, get_database
+from app.limiter import limiter
 from app.routes import admin, auth, meals, saved_meals, workouts
+
+is_prod = settings.ENV == "production"
+allowed_origins = [o.strip() for o in settings.ALLOWED_ORIGINS.split(",") if o.strip()]
 
 app = FastAPI(
     title="Wellvian API",
     description="Backend API for Wellvian — Indian Food & Everyday Wellness Planner with AI",
-    version="1.0.0"
+    version="1.0.0",
+    docs_url=None if is_prod else "/docs",
+    redoc_url=None if is_prod else "/redoc",
+    openapi_url=None if is_prod else "/openapi.json",
 )
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # Enable CORS for frontend integration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allows all origins (localhost, file:///, custom domains)
-    allow_credentials=True,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
 
 # Register API Routers
 app.include_router(meals.router)
@@ -28,6 +50,10 @@ app.include_router(saved_meals.router)
 app.include_router(workouts.router)
 app.include_router(auth.router)
 app.include_router(admin.router)
+
+frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend"
+if frontend_dir.is_dir():
+    app.mount("/site", StaticFiles(directory=str(frontend_dir), html=True), name="site")
 
 
 @app.on_event("startup")

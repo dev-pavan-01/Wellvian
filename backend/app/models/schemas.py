@@ -3,7 +3,7 @@ Pydantic Schemas (Data Models)
 Defines the structure and validation for requests and responses.
 """
 from typing import List, Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 # ==================== MEAL SCHEMAS ====================
@@ -13,15 +13,16 @@ class MealRecommendationRequest(BaseModel):
     """Input payload sent from the dashboard ingredient form."""
     ingredients: str = Field(
         ...,
+        max_length=300,
         example="moong dal, spinach, ginger, tomato",
         description="Comma-separated ingredients on hand",
     )
-    goal: str = Field(
+    goal: Literal["balanced", "protein", "lighter", "energy"] = Field(
         default="balanced",
         example="balanced",
         description="Goal: balanced, protein, lighter, or energy",
     )
-    diet: str = Field(
+    diet: Literal["any", "vegetarian", "vegan", "eggetarian"] = Field(
         default="any",
         example="vegetarian",
         description="Diet: any, vegetarian, vegan, or eggetarian",
@@ -56,7 +57,7 @@ class MealRecommendationResponse(BaseModel):
 
 class FoodEstimateRequest(BaseModel):
     """Input for estimating calories, macros, and fibre of a logged dish."""
-    food_name: str = Field(..., min_length=2, example="2 Ragi Dosa with Sambar")
+    food_name: str = Field(..., min_length=2, max_length=100, example="2 Ragi Dosa with Sambar")
 
 
 class FoodEstimateResponse(BaseModel):
@@ -76,7 +77,7 @@ class FoodEstimateResponse(BaseModel):
 
 class CreateSavedMealRequest(BaseModel):
     """CREATE: Request to save a meal to the user's plan."""
-    title: str = Field(..., example="Palak Moong Dal")
+    title: str = Field(..., max_length=100, example="Palak Moong Dal")
     meal_type: str = Field(default="LUNCH · VEGETARIAN", example="LUNCH · VEGETARIAN")
     prep_time: str = Field(default="20 mins", example="20 mins")
     calories: Optional[int] = Field(default=300, example=320)
@@ -86,12 +87,12 @@ class CreateSavedMealRequest(BaseModel):
         default_factory=list,
         example=["spinach", "moong dal", "ghee"],
     )
-    notes: Optional[str] = Field(default="Eat with 2 phulkas", example="Eat with 2 phulkas")
+    notes: Optional[str] = Field(default="Eat with 2 phulkas", max_length=300, example="Eat with 2 phulkas")
 
 
 class UpdateSavedMealRequest(BaseModel):
     """UPDATE: Request to update notes or status of a saved meal."""
-    notes: Optional[str] = Field(None, example="Cooked with extra garlic")
+    notes: Optional[str] = Field(None, max_length=300, example="Cooked with extra garlic")
     status: Optional[Literal["planned", "cooking", "completed"]] = Field(
         None,
         example="completed",
@@ -118,9 +119,9 @@ class SavedMealResponse(BaseModel):
 
 class WorkoutRecommendationRequest(BaseModel):
     """Input payload for movement and yoga recommendations."""
-    goal: str = Field(default="energy", example="energy")
+    goal: Literal["flexibility", "strength", "stress_relief", "energy", "weight_loss"] = Field(default="energy", example="energy")
     time_minutes: int = Field(default=15, ge=5, le=180, example=15)
-    experience: str = Field(default="beginner", example="beginner")
+    experience: str = Field(default="beginner", max_length=30, example="beginner")
 
 
 class WorkoutExercise(BaseModel):
@@ -158,22 +159,46 @@ class WorkoutRecommendationResponse(BaseModel):
 
 
 class UserRegisterRequest(BaseModel):
-    name: str = Field(..., min_length=2, example="Aarav Sharma")
-    email: str = Field(..., example="aarav@example.com")
+    name: str = Field(..., min_length=2, max_length=60, example="Aarav Sharma")
+    email: EmailStr = Field(..., example="aarav@example.com")
     password: str = Field(..., min_length=8, example="secret123")
-    goal: Optional[str] = "balanced"
-    diet: Optional[str] = "vegetarian"
+    goal: Optional[Literal["weight_loss", "muscle_gain", "maintain", "eat_healthier", "balanced", "energy"]] = "balanced"
+    diet: Optional[Literal["any", "vegetarian", "vegan", "eggetarian"]] = "vegetarian"
+
+    @field_validator("email")
+    @classmethod
+    def validate_email_chars(cls, v: EmailStr) -> str:
+        s = str(v).strip()
+        if "'" in s or '"' in s:
+            raise ValueError("Email contains invalid characters")
+        return s
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_bytes(cls, v: str) -> str:
+        if len(v.encode("utf-8")) > 72:
+            raise ValueError("Password must not exceed 72 bytes")
+        return v
 
 
 class UserLoginRequest(BaseModel):
-    email: str = Field(..., example="aarav@example.com")
+    email: EmailStr = Field(..., example="aarav@example.com")
     password: str = Field(..., example="secret123")
 
+    @field_validator("email")
+    @classmethod
+    def validate_email_chars(cls, v: EmailStr) -> str:
+        s = str(v).strip()
+        if "'" in s or '"' in s:
+            raise ValueError("Email contains invalid characters")
+        return s
 
-class GoogleAuthRequest(BaseModel):
-    credential: Optional[str] = None
-    email: Optional[str] = None
-    name: Optional[str] = None
+    @field_validator("password")
+    @classmethod
+    def validate_password_bytes(cls, v: str) -> str:
+        if len(v.encode("utf-8")) > 72:
+            raise ValueError("Password must not exceed 72 bytes")
+        return v
 
 
 class AuthResponse(BaseModel):
@@ -186,21 +211,16 @@ class AuthResponse(BaseModel):
 class UserProfileUpdateRequest(BaseModel):
     dob: Optional[str] = None
     age: int = Field(..., ge=13, le=100)
-    sex: str = Field(..., example="male")
+    sex: Literal["male", "female", "other"] = Field(..., example="male")
     height_cm: float = Field(..., ge=100, le=240)
     current_weight_kg: float = Field(..., ge=30, le=250)
     target_weight_kg: float = Field(..., ge=30, le=250)
-    goal: str = Field(..., example="weight_loss")
-    diet: str = Field(default="vegetarian")
+    goal: Literal["weight_loss", "muscle_gain", "maintain", "eat_healthier", "balanced", "energy"] = Field(..., example="weight_loss")
+    diet: Literal["any", "vegetarian", "vegan", "eggetarian"] = Field(default="vegetarian")
     activity_level: float = Field(default=1.375)
     daily_calories: int = Field(..., ge=1000, le=6000)
     protein_target: int = Field(..., ge=20, le=400)
     carbs_target: int = Field(..., ge=20, le=800)
     fats_target: int = Field(..., ge=15, le=300)
     fibre_target: Optional[int] = Field(default=28, ge=10, le=100)
-
-
-class AdminLoginRequest(BaseModel):
-    email: str
-    password: str
 

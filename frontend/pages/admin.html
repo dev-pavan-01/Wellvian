@@ -6,7 +6,7 @@
     <meta name="description" content="Wellvian Admin Monitoring Panel — Protected System Console.">
     <title>Admin Panel | Wellvian</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
     <link rel="stylesheet" href="../css/login.css">
     <script>
         if (localStorage.getItem("wellvian_theme") === "dark") {
@@ -16,42 +16,8 @@
 </head>
 <body class="bg-[var(--bg-base)] text-[var(--ink)] antialiased font-sans min-h-screen">
 
-    <!-- ================= 1. ADMIN LOGIN GATE ================= -->
-    <main id="adminLoginView" class="auth-shell w-full max-w-md mx-auto px-4 py-16">
-        <a class="brand" href="intro.html" aria-label="Wellvian home">
-            <span class="brand-mark">W</span>
-            <span class="text-[var(--slate)] font-bold">wellvian <span class="text-[#2a7d6e]">admin</span></span>
-        </a>
-
-        <section class="auth-card" aria-labelledby="admin-login-title">
-            <a class="text-xs text-[var(--slate)] hover:text-[#2a7d6e] flex items-center gap-1.5 mb-4" href="intro.html">
-                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                <span>Back to Website</span>
-            </a>
-
-            <div class="auth-header">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-[#2a7d6e]">RESTRICTED ACCESS</p>
-                <h1 id="admin-login-title">Admin Console Login</h1>
-                <p class="auth-sub">Sign in with your separate administrator credentials to monitor users, AI queries, and database health.</p>
-            </div>
-
-            <form id="adminLoginForm" class="auth-form" novalidate>
-                <div class="form-group">
-                    <label for="adminEmail">Admin Email</label>
-                    <input id="adminEmail" type="email" class="auth-input" placeholder="admin@wellvian.com" required>
-                </div>
-                <div class="form-group">
-                    <label for="adminPassword">Admin Password</label>
-                    <input id="adminPassword" type="password" class="auth-input" placeholder="••••••••" required>
-                </div>
-                <button type="submit" class="auth-btn">Sign in to Admin Panel</button>
-                <p id="adminLoginStatus" class="text-xs text-center text-[var(--slate)]" role="status"></p>
-            </form>
-        </section>
-    </main>
-
-    <!-- ================= 2. ADMIN MONITORING DASHBOARD ================= -->
-    <div id="adminDashboardView" class="hidden max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <!-- ================= ADMIN MONITORING DASHBOARD ================= -->
+    <div id="adminDashboardView" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
         <header class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[var(--steel)]">
             <div class="flex items-center gap-3">
                 <span class="brand-mark">W</span>

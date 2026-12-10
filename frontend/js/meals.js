@@ -3,7 +3,7 @@
 // Handles: AI meal recommendations, MongoDB CRUD for saved meals
 // ==========================================================================
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = (["localhost","127.0.0.1",""].includes(location.hostname) && location.port !== "8000") ? "http://127.0.0.1:8000" : location.origin;
 
 function getAuthHeaders(extraHeaders = {}) {
     const token = localStorage.getItem("wellvian_token");
@@ -487,10 +487,11 @@ document.addEventListener("DOMContentLoaded", () => {
             const statusText = done ? "eaten" : "planned";
             const actionLabel = done ? "Mark Planned" : "Mark Cooked & Eaten";
             const nextStatus = done ? "planned" : "completed";
-            const kcalText = meal.calories ? `${meal.calories} kcal` : "300 kcal";
+            const kcalText = meal.calories ? `${escapeHtml(meal.calories)} kcal` : "300 kcal";
+            const safeId = escapeHtml(meal.id);
 
             return `
-                <div class="saved-meal-item ${done ? "completed" : ""}" id="meal_${meal.id}">
+                <div class="saved-meal-item ${done ? "completed" : ""}" id="meal_${safeId}">
                     <div class="saved-meal-left">
                         <h4 class="saved-meal-title font-semibold text-[var(--text-primary)]">${escapeHtml(meal.title)}</h4>
                         <div class="saved-meal-meta">
@@ -501,10 +502,10 @@ document.addEventListener("DOMContentLoaded", () => {
                         </div>
                     </div>
                     <div class="saved-meal-actions">
-                        <button class="btn-tiny" onclick="updateMealStatus('${meal.id}', '${nextStatus}')">
+                        <button class="btn-tiny" onclick="updateMealStatus('${safeId}', '${nextStatus}')">
                             ${actionLabel}
                         </button>
-                        <button class="btn-tiny btn-tiny-danger" onclick="deleteMeal('${meal.id}')">
+                        <button class="btn-tiny btn-tiny-danger" onclick="deleteMeal('${safeId}')">
                             Remove
                         </button>
                     </div>

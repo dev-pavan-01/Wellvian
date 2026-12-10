@@ -4,8 +4,10 @@ Receives user ingredients, goals, and diet preferences, then returns Indian reci
 Optionally logs the history into MongoDB if connected.
 """
 from datetime import datetime
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from app.limiter import limiter
 from app.models.schemas import FoodEstimateRequest, FoodEstimateResponse, MealRecommendationRequest, MealRecommendationResponse
+from app.routes.auth import get_current_user
 from app.services.ai_service import ai_service
 from app.database import get_database
 
@@ -13,7 +15,12 @@ router = APIRouter(prefix="/api/meals", tags=["Meals & Nutrition"])
 
 
 @router.post("/recommend", response_model=MealRecommendationResponse)
-async def recommend_meals(payload: MealRecommendationRequest):
+@limiter.limit("20/minute")
+async def recommend_meals(
+    request: Request,
+    payload: MealRecommendationRequest,
+    _user: dict = Depends(get_current_user),
+):
     """
     Main AI endpoint:
     Accepts comma-separated ingredients, health goal, and diet preference.
@@ -59,7 +66,12 @@ async def get_sample_pantry():
 
 
 @router.post("/estimate", response_model=FoodEstimateResponse)
-async def estimate_food(payload: FoodEstimateRequest):
+@limiter.limit("20/minute")
+async def estimate_food(
+    request: Request,
+    payload: FoodEstimateRequest,
+    _user: dict = Depends(get_current_user),
+):
     """Estimates calories, protein, carbs, fats, and dietary fibre for a logged food item using Groq AI."""
     if not payload.food_name or len(payload.food_name.strip()) < 2:
         raise HTTPException(status_code=400, detail="Please enter a dish name.")

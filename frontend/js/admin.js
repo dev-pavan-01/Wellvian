@@ -3,13 +3,9 @@
 // Uses separate admin token (wellvian_admin_token) & role="admin" endpoints
 // ==========================================================================
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = (["localhost","127.0.0.1",""].includes(location.hostname) && location.port !== "8000") ? "http://127.0.0.1:8000" : location.origin;
 
 document.addEventListener("DOMContentLoaded", () => {
-    const loginView = document.getElementById("adminLoginView");
-    const dashboardView = document.getElementById("adminDashboardView");
-    const loginForm = document.getElementById("adminLoginForm");
-    const loginStatus = document.getElementById("adminLoginStatus");
     const refreshBtn = document.getElementById("adminRefreshBtn");
     const logoutBtn = document.getElementById("adminLogoutBtn");
 
@@ -17,73 +13,28 @@ document.addEventListener("DOMContentLoaded", () => {
         return localStorage.getItem("wellvian_admin_token");
     }
 
-    function showLogin() {
-        if (loginView) loginView.classList.remove("hidden");
-        if (dashboardView) dashboardView.classList.add("hidden");
+    function redirectToLogin() {
+        localStorage.removeItem("wellvian_admin_token");
+        window.location.replace("login.html");
     }
 
-    function showDashboard() {
-        if (loginView) loginView.classList.add("hidden");
-        if (dashboardView) dashboardView.classList.remove("hidden");
-        loadOverview();
+    if (!getAdminToken()) {
+        redirectToLogin();
+        return;
     }
 
-    if (getAdminToken()) {
-        showDashboard();
-    } else {
-        showLogin();
-    }
-
-    if (loginForm) {
-        loginForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const email = document.getElementById("adminEmail")?.value.trim() || "";
-            const password = document.getElementById("adminPassword")?.value || "";
-            if (!email || !password) {
-                if (loginStatus) {
-                    loginStatus.textContent = "Enter admin email and password.";
-                    loginStatus.style.color = "#B91C1C";
-                }
-                return;
-            }
-            if (loginStatus) {
-                loginStatus.textContent = "Verifying admin credentials...";
-                loginStatus.style.color = "#2a7d6e";
-            }
-
-            try {
-                const res = await fetch(`${API_BASE_URL}/api/admin/login`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ email, password })
-                });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.detail || "Invalid admin credentials");
-
-                localStorage.setItem("wellvian_admin_token", data.token);
-                const emailLabel = document.getElementById("adminSessionEmail");
-                if (emailLabel && data.admin?.email) emailLabel.textContent = data.admin.email;
-                showDashboard();
-            } catch (err) {
-                if (loginStatus) {
-                    loginStatus.textContent = err.message || "Admin login failed.";
-                    loginStatus.style.color = "#B91C1C";
-                }
-            }
-        });
-    }
+    loadOverview();
 
     async function loadOverview() {
         const token = getAdminToken();
-        if (!token) { showLogin(); return; }
+        if (!token) { redirectToLogin(); return; }
 
         try {
             const res = await fetch(`${API_BASE_URL}/api/admin/overview`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             if (res.status === 401 || res.status === 403) {
-                localStorage.removeItem("wellvian_admin_token");
-                showLogin();
+                redirectToLogin();
                 return;
             }
             const data = await res.json();
@@ -125,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <td class="py-3 pr-4">${w} &rarr; ${tw}</td>
                     <td class="py-3 pr-4">${cal}</td>
                     <td class="py-3 text-right">
-                        <button type="button" class="px-2.5 py-1 rounded-lg border border-red-300 text-red-600 hover:bg-red-600 hover:text-white transition text-[11px] font-semibold" onclick="window.adminDeleteUser('${escapeHtml(u.email)}', this)">Delete</button>
+                        <button type="button" data-email="${escapeHtml(u.email)}" class="admin-delete-user-btn px-2.5 py-1 rounded-lg border border-red-300 text-red-600 hover:bg-red-600 hover:text-white transition text-[11px] font-semibold">Delete</button>
                     </td>
                 </tr>
             `;
@@ -165,34 +116,46 @@ document.addEventListener("DOMContentLoaded", () => {
         `).join("");
     }
 
-    // 2-step inline delete (zero browser confirm popup)
-    window.adminDeleteUser = async function (email, btn) {
-        if (btn.getAttribute("data-confirm") !== "yes") {
-            btn.setAttribute("data-confirm", "yes");
-            btn.textContent = "Confirm?";
-            setTimeout(() => {
-                if (btn) {
-                    btn.removeAttribute("data-confirm");
-                    btn.textContent = "Delete";
+    // 2-step inline delete (zero browser confirm popup) via event delegation
+    const usersTable = document.getElementById("adminUsersTable");
+    if (usersTable) {
+        usersTable.addEventListener("click", async (e) => {
+            const btn = e.target.closest(".admin-delete-user-btn");
+            if (!btn) return;
+            const email = btn.getAttribute("data-email");
+            if (!email) return;
+
+            if (btn.getAttribute("data-confirm") !== "yes") {
+                btn.setAttribute("data-confirm", "yes");
+                btn.textContent = "Confirm?";
+                setTimeout(() => {
+                    if (btn) {
+                        btn.removeAttribute("data-confirm");
+                        btn.textContent = "Delete";
+                    }
+                }, 3000);
+                return;
+            }
+            const token = getAdminToken();
+            if (!token) { redirectToLogin(); return; }
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/admin/users/${encodeURIComponent(email)}`, {
+                    method: "DELETE",
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (res.status === 401 || res.status === 403) {
+                    redirectToLogin();
+                    return;
                 }
-            }, 3000);
-            return;
-        }
-        const token = getAdminToken();
-        try {
-            const res = await fetch(`${API_BASE_URL}/api/admin/users/${encodeURIComponent(email)}`, {
-                method: "DELETE",
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            if (res.ok) loadOverview();
-        } catch (e) {}
-    };
+                if (res.ok) loadOverview();
+            } catch (err) {}
+        });
+    }
 
     if (refreshBtn) refreshBtn.addEventListener("click", loadOverview);
     if (logoutBtn) {
         logoutBtn.addEventListener("click", () => {
-            localStorage.removeItem("wellvian_admin_token");
-            showLogin();
+            redirectToLogin();
         });
     }
 

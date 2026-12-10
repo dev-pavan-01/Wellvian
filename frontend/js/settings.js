@@ -2,6 +2,8 @@
 // WELLVIAN SETTINGS.JS — Saves profile and wellness preferences locally.
 // ============================================================================
 
+const API_BASE_URL = (["localhost","127.0.0.1",""].includes(location.hostname) && location.port !== "8000") ? "http://127.0.0.1:8000" : location.origin;
+
 function getSettingsStorageKey() {
     try {
         const u = JSON.parse(localStorage.getItem("wellvian_user") || "{}");
@@ -46,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
             // Also persist updated profile & targets to MongoDB Atlas
             const token = localStorage.getItem("wellvian_token");
             if (token && settings.profileAge && settings.height && settings.weight) {
-                fetch("http://127.0.0.1:8000/api/auth/profile", {
+                fetch(`${API_BASE_URL}/api/auth/profile`, {
                     method: "PUT",
                     headers: {
                         "Content-Type": "application/json",
@@ -131,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
             // Hydrate from MongoDB profile if available
             const token = localStorage.getItem("wellvian_token");
             if (token) {
-                fetch("http://127.0.0.1:8000/api/auth/profile", {
+                fetch(`${API_BASE_URL}/api/auth/profile`, {
                     headers: { Authorization: `Bearer ${token}` }
                 })
                 .then(r => r.ok ? r.json() : null)

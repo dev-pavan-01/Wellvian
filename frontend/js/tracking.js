@@ -3,6 +3,8 @@
 // Handles: interactive water glass toggle + persistent food diary with add/delete
 // ==========================================================================
 
+const API_BASE_URL = (["localhost","127.0.0.1",""].includes(location.hostname) && location.port !== "8000") ? "http://127.0.0.1:8000" : location.origin;
+
 const EMPTY_DIARY = {
     breakfast: [],
     lunch: [],
@@ -115,13 +117,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (itemsList) {
                 itemsList.innerHTML = items.map(item => {
-                    slotKcal += Number(item.kcal) || 0;
+                    const itemKcal = Number(item.kcal) || 0;
+                    slotKcal += itemKcal;
                     const itemPro = Number(item.protein) || 0;
                     const itemFibre = Number(item.fibre) || 0;
                     grandTotalProtein += itemPro;
                     grandTotalFibre += itemFibre;
                     const macroTags = [
-                        `${item.kcal} kcal`,
+                        `${itemKcal} kcal`,
                         itemPro ? `${itemPro}g P` : "",
                         itemFibre ? `${itemFibre}g F` : ""
                     ].filter(Boolean).join(" · ");
@@ -130,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             <span class="diary-item-name">${escapeHtml(item.name)}</span>
                             <div class="diary-item-right">
                                 <span class="diary-item-kcal">${macroTags}</span>
-                                <button class="diary-item-delete" type="button" title="Remove" onclick="deleteDiaryItem('${slot}', '${item.id}')">✕</button>
+                                <button class="diary-item-delete" type="button" title="Remove" onclick="deleteDiaryItem('${escapeHtml(slot)}', '${escapeHtml(item.id)}')">✕</button>
                             </div>
                         </li>
                     `;
@@ -251,9 +254,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         aiBtn.textContent = "Estimating...";
                         if (statusSpan) statusSpan.textContent = "Calculating macros with AI...";
                         try {
-                            const res = await fetch("http://127.0.0.1:8000/api/meals/estimate", {
+                            const token = localStorage.getItem("wellvian_token");
+                            const headers = { "Content-Type": "application/json" };
+                            if (token) headers.Authorization = `Bearer ${token}`;
+                            const res = await fetch(`${API_BASE_URL}/api/meals/estimate`, {
                                 method: "POST",
-                                headers: { "Content-Type": "application/json" },
+                                headers,
                                 body: JSON.stringify({ food_name: dish })
                             });
                             const est = await res.json();

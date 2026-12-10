@@ -2,14 +2,12 @@
 Admin Monitoring Route Handler
 Protected with separate admin credentials (ADMIN_EMAIL / ADMIN_PASSWORD) and role="admin" JWT.
 """
-from datetime import datetime, timedelta
-import secrets
+from datetime import datetime
 import jwt
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.config import settings
 from app.database import check_db_health, get_database
-from app.models.schemas import AdminLoginRequest
 
 router = APIRouter(prefix="/api/admin", tags=["Admin Monitoring"])
 admin_bearer = HTTPBearer(auto_error=False)
@@ -32,33 +30,6 @@ def get_admin_user(credentials: HTTPAuthorizationCredentials | None = Depends(ad
         raise
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid or expired admin session.")
-
-
-@router.post("/login")
-async def admin_login(payload: AdminLoginRequest):
-    """Authenticates using separate Admin credentials from backend/.env."""
-    if not settings.ADMIN_EMAIL or not settings.ADMIN_PASSWORD:
-        raise HTTPException(status_code=503, detail="Admin credentials are not configured on this server.")
-
-    email_match = secrets.compare_digest(payload.email.strip().lower(), settings.ADMIN_EMAIL.strip().lower())
-    pass_match = secrets.compare_digest(payload.password, settings.ADMIN_PASSWORD)
-
-    if not (email_match and pass_match):
-        raise HTTPException(status_code=401, detail="Invalid admin credentials.")
-
-    token_payload = {
-        "sub": settings.ADMIN_EMAIL,
-        "role": "admin",
-        "exp": datetime.utcnow() + timedelta(hours=8),
-        "iat": datetime.utcnow(),
-    }
-    token = jwt.encode(token_payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
-    return {
-        "success": True,
-        "message": "Admin authenticated.",
-        "admin": {"email": settings.ADMIN_EMAIL, "role": "admin"},
-        "token": token,
-    }
 
 
 @router.get("/overview")

@@ -3,7 +3,7 @@
 // Handles: Auto-resume, Session timeout message, Login, Sign-Up -> Onboarding
 // ==========================================================================
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = (["localhost","127.0.0.1",""].includes(location.hostname) && location.port !== "8000") ? "http://127.0.0.1:8000" : location.origin;
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -120,6 +120,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     throw new Error(data.detail || "Authentication failed");
                 }
 
+                if (data.token && data.user?.role === "admin") {
+                    localStorage.setItem("wellvian_admin_token", data.token);
+                    if (statusNote) {
+                        statusNote.textContent = "Admin authenticated! Redirecting...";
+                        statusNote.style.color = "#2a7d6e";
+                    }
+                    setTimeout(() => { window.location.href = "admin.html"; }, 500);
+                    return;
+                }
+
                 if (data.token && data.user) {
                     localStorage.setItem("wellvian_token", data.token);
                     localStorage.setItem("wellvian_user", JSON.stringify(data.user));
@@ -173,68 +183,4 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // ----------------------------------------------------------------------
-    // 3. Google OAuth 2.0 (Only shown if GOOGLE_CLIENT_ID is configured)
-    // ----------------------------------------------------------------------
-    const googleAuthSection = document.getElementById("googleAuthSection");
-    const googleBtn = document.getElementById("googleSignInBtn");
-    const googleStatusNote = document.getElementById("googleStatusNote");
-    let configuredGoogleClientId = "";
-
-    fetch(`${API_BASE_URL}/api/auth/google-config`)
-        .then((r) => r.json())
-        .then((cfg) => {
-            if (cfg && cfg.client_id) {
-                configuredGoogleClientId = cfg.client_id;
-                if (googleAuthSection) googleAuthSection.classList.remove("hidden");
-            }
-        })
-        .catch(() => {});
-
-    if (window.location.hash && window.location.hash.includes("id_token=")) {
-        const params = new URLSearchParams(window.location.hash.substring(1));
-        const idToken = params.get("id_token");
-        if (idToken) {
-            if (googleAuthSection) googleAuthSection.classList.remove("hidden");
-            if (googleStatusNote) googleStatusNote.textContent = "Completing Google Sign-In...";
-            completeGoogleAuth({ credential: idToken }, googleStatusNote);
-        }
-    }
-
-    if (googleBtn) {
-        googleBtn.addEventListener("click", () => {
-            if (!configuredGoogleClientId) return;
-            const redirectUri = encodeURIComponent(window.location.origin + window.location.pathname);
-            const nonce = Math.random().toString(36).substring(2);
-            const oauthUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(configuredGoogleClientId)}&redirect_uri=${redirectUri}&response_type=id_token&scope=openid%20email%20profile&nonce=${nonce}&prompt=select_account`;
-            window.location.href = oauthUrl;
-        });
-    }
-
-    async function completeGoogleAuth(payload, statusEl) {
-        try {
-            const res = await fetch(`${API_BASE_URL}/api/auth/google`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.detail || "Google sign-in failed");
-
-            localStorage.setItem("wellvian_token", data.token);
-            localStorage.setItem("wellvian_user", JSON.stringify(data.user));
-            localStorage.setItem("wellvian_last_active", String(Date.now()));
-            if (statusEl) {
-                statusEl.textContent = "Signed in with Google! Redirecting...";
-                statusEl.style.color = "#2a7d6e";
-            }
-            const nextUrl = data.user?.profile_completed === false ? "onboarding.html" : "dashboard.html";
-            setTimeout(() => { window.location.href = nextUrl; }, 600);
-        } catch (err) {
-            if (statusEl) {
-                statusEl.textContent = err.message || "Google sign-in failed.";
-                statusEl.style.color = "#B91C1C";
-            }
-        }
-    }
 });

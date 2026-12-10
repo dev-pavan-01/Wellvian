@@ -3,7 +3,7 @@
 // Guided Countdown Player, MET Calorie Burn Tracking & Groq AI Routines
 // ==========================================================================
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = (["localhost","127.0.0.1",""].includes(location.hostname) && location.port !== "8000") ? "http://127.0.0.1:8000" : location.origin;
 
 document.addEventListener("DOMContentLoaded", () => {
     if (window.lucide) lucide.createIcons();
@@ -372,11 +372,15 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             try {
+                const token = localStorage.getItem("wellvian_token");
+                const headers = { "Content-Type": "application/json" };
+                if (token) headers.Authorization = `Bearer ${token}`;
                 const res = await fetch(`${API_BASE_URL}/api/workouts/recommend`, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers,
                     body: JSON.stringify({ goal, time_minutes: timeMinutes })
                 });
+                if (!res.ok) throw new Error(`Server error ${res.status}`);
                 const data = await res.json();
                 renderAiRoutine(data);
             } catch (err) {
